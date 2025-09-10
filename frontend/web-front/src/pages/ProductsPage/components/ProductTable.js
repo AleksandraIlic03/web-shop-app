@@ -1,8 +1,10 @@
+import { useNavigate } from "react-router-dom";
 import "./ProductTable.css";
-export default function ProductTable({ products, onEdit, onDelete, onDetails }) {
-  if (products.length === 0) {
-    return <div>Nema proizvoda za prikaz</div>;
-  }
+
+export default function ProductTable({ products, onEdit, onDelete }) {
+  const navigate = useNavigate();
+
+  if (products.length === 0) return <div>Nema proizvoda za prikaz</div>;
 
   return (
     <table id="tabela">
@@ -23,7 +25,7 @@ export default function ProductTable({ products, onEdit, onDelete, onDetails }) 
             <td>
               <button onClick={() => onEdit(p)}>Izmeni</button>
               <button onClick={() => onDelete(p.id)}>Obriši</button>
-              <button onClick={() => onDetails(p)}>Detalji</button> 
+              <button onClick={() => navigate(`/details/${p.id}`)}>Detalji</button> 
             </td>
           </tr>
         ))}

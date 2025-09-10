@@ -1,8 +1,8 @@
 import { useEffect, useReducer, useState } from "react";
+import { useNavigate } from "react-router-dom"; 
 import axios from "axios";
 import ProductTable from "./components/ProductTable";
 import ProductForm from "./components/ProductForm";
-import ProductDetails from "./components/ProductDetails"; 
 import { productActions, productsReducer } from "./productsReducer";
 import { useProductsList } from "../../hooks/useProductsList";
 import "./ProductsPage.css";
@@ -11,23 +11,13 @@ export default function ProductsPage() {
   const [products, dispatch] = useReducer(productsReducer, []);
   const [mode, setMode] = useState("BROWSE");
   const [selectedProduct, setSelectedProduct] = useState({ name: "", price: "", saleType: "FIKSNA" });
-  const [detailsProduct, setDetailsProduct] = useState(null); 
   const productsList = useProductsList();
+  const navigate = useNavigate(); 
 
   useEffect(() => {
     dispatch({ type: productActions.SET, payload: productsList });
   }, [productsList]);
 
-  const showForm = () => {
-  setMode("CREATE");
-  setSelectedProduct({
-    name: "",
-    price: "",
-    description: "",
-    category: "",
-    saleType: "FIKSNA" 
-  });
-};
 
   const handleSubmit = () => {
     if (mode === "CREATE") {
@@ -48,19 +38,15 @@ export default function ProductsPage() {
   };
 
   const startEdit = (product) => {
-  setSelectedProduct({ ...product, saleType: product.saleType || "FIKSNA" });
-  setMode("EDIT");
-};
-
+    setSelectedProduct({ ...product, saleType: product.saleType || "FIKSNA" });
+    setMode("EDIT");
+  };
 
   const deleteProduct = (id) => {
     axios.delete(`http://localhost:8080/WebShop/rest/products/${id}`).then(() => {
       dispatch({ type: productActions.DELETE, payload: id });
     });
   };
-
-  const showDetails = (product) => setDetailsProduct(product); 
-  const closeDetails = () => setDetailsProduct(null); 
 
   return (
     <div id="web-shop">
@@ -73,17 +59,18 @@ export default function ProductsPage() {
             products={products} 
             onEdit={startEdit} 
             onDelete={deleteProduct} 
-            onDetails={showDetails} 
           />
         </div>
 
         <p>
-          <button className="dodaj" onClick={showForm}>
+         
+          <button className="dodaj" onClick={() => navigate("/create")}>
             Dodaj
           </button>
         </p>
 
-        {(mode === "CREATE" || mode === "EDIT") && (
+       
+        {(mode === "EDIT") && (
           <ProductForm
             handleSubmit={handleSubmit}
             selectedProduct={selectedProduct}
@@ -92,10 +79,6 @@ export default function ProductsPage() {
           />
         )}
       </div>
-
-      {detailsProduct && (
-        <ProductDetails product={detailsProduct} onClose={closeDetails} /> 
-      )}
     </div>
   );
 }
