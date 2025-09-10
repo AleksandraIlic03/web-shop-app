@@ -9,16 +9,25 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        const response = await axios.get(`http://localhost:8080/WebShop/rest/products/${id}`);
-        setProduct(response.data);
-      } catch (error) {
-        console.error("Greška pri učitavanju proizvoda:", error);
-      }
-    };
-    fetchProduct();
+    axios.get(`http://localhost:8080/WebShop/rest/products/${id}`)
+      .then(res => setProduct(res.data))
+      .catch(err => {
+        console.error(err);
+        alert("Greška pri učitavanju proizvoda");
+      });
   }, [id]);
+
+  const handleDelete = () => {
+  axios.delete(`http://localhost:8080/WebShop/rest/products/${id}`)
+    .then(() => {
+      alert("Proizvod uspešno obrisan");
+      navigate("/", { replace: true }); 
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Greška pri brisanju proizvoda");
+    });
+};
 
   if (!product) return <div>Učitavanje...</div>;
 
@@ -30,6 +39,9 @@ export default function ProductDetailsPage() {
       <p><strong>Cena:</strong> {product.price}</p>
       <p><strong>Tip prodaje:</strong> {product.saleType}</p>
       <p><strong>Datum objavljivanja:</strong> {product.createdAt}</p>
+
+      <button onClick={() => navigate(`/edit/${product.id}`)}>Izmeni</button>
+      <button onClick={handleDelete}>Obriši</button>
       <button onClick={() => navigate(-1)}>Nazad</button>
     </div>
   );

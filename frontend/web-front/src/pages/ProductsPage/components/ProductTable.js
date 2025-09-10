@@ -23,8 +23,6 @@ export default function ProductTable({ products, onEdit, onDelete }) {
             <td>{p.name}</td>
             <td>{p.price}</td>
             <td>
-              <button onClick={() => onEdit(p)}>Izmeni</button>
-              <button onClick={() => onDelete(p.id)}>Obriši</button>
               <button onClick={() => navigate(`/details/${p.id}`)}>Detalji</button> 
             </td>
           </tr>
