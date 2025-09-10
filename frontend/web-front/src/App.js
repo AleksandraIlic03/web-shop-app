@@ -1,7 +1,11 @@
 import { HashRouter, Routes, Route } from "react-router-dom";
+
+import WelcomePage from "./pages/WelcomePage/WelcomePage";
 import ProductsPage from "./pages/ProductsPage/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage/ProductDetailsPage"; 
 import ProductCreatePage from "./pages/ProductCreatePage/ProductCreatePage";
+
+
 import "./App.css";
 
 function App() {
@@ -9,9 +13,14 @@ function App() {
     <div className="App">
       <HashRouter>
         <Routes>
-          <Route path="/" element={<ProductsPage />} />
+          {/* Početna stranica */}
+          <Route path="/" element={<WelcomePage message="Welcome to the Web Shop!" />} />
+
+          <Route path="/products" element={<ProductsPage />} />
           <Route path="/details/:id" element={<ProductDetailsPage />} /> 
-            <Route path="/create" element={<ProductCreatePage />} /> 
+          <Route path="/create" element={<ProductCreatePage />} />
+
+
         </Routes>
       </HashRouter>
     </div>

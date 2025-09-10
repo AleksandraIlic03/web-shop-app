@@ -5,6 +5,37 @@
   align-items: center;
 }
 
+.products-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  background-color: #251318;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 12px 12px;
+  text-align: left;
+}
+
+.add-button {
+  position: fixed; 
+  bottom: 50px;    
+  right: 50px;     
+  padding: 1rem 1.5rem; 
+  font-size: 0.9rem;     
+  border: none;
+  border-radius: 10px;  
+  background-color: #48252F;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.add-button:hover {
+  background-color: #09382b;
+}
+
 #products {
   width: 100%;
   display: flex;
@@ -12,10 +43,3 @@
   gap: 2rem;
 }
 
-.dodaj {
-  padding: 0.5rem;
-  border: none;
-  border-radius: 0.25rem;
-  background-color: #007bff;
-  color: white;
-}

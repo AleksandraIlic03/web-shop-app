@@ -1,35 +1,26 @@
-import { useNavigate } from "react-router-dom";
 import "./ProductTable.css";
+import { useNavigate } from "react-router-dom"; 
 
-export default function ProductTable({ products, onEdit, onDelete }) {
-  const navigate = useNavigate();
+export default function ProductTable({ products }) {
+  const navigate = useNavigate(); 
 
-  if (products.length === 0) return <div>Nema proizvoda za prikaz</div>;
+  if (products.length === 0) {
+    return <div>Nema proizvoda za prikaz.</div>;
+  }
 
   return (
-    <table id="tabela">
-      <thead>
-        <tr>
-          <th></th>
-          <th>Naziv</th>
-          <th>Cena</th>
-          <th>Akcije</th>
-        </tr>
-      </thead>
-      <tbody>
-        {products.map((p) => (
-          <tr key={p.id}>
-            <td>{p.id}</td>
-            <td>{p.name}</td>
-            <td>{p.price}</td>
-            <td>
-              <button onClick={() => onEdit(p)}>Izmeni</button>
-              <button onClick={() => onDelete(p.id)}>Obriši</button>
-              <button onClick={() => navigate(`/details/${p.id}`)}>Detalji</button> 
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="product-container">
+      {products.map((p) => (
+        <div key={p.id} className="product-card">
+          <div className="product-details">
+            <h3 className="product-name">{p.name}</h3>
+            <p className="product-price">{p.price} RSD</p>
+          </div>
+          <div className="product-actions">
+            <button className="details" onClick={() => navigate(`/details/${p.id}`)}>Prikaži proizvod</button>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
