@@ -10,9 +10,7 @@ function App() {
     <div className="App">
       <HashRouter>
         <Routes>
-         
-
-        
+      
            <Route path="/" element={<ProductsPage />} />
         </Routes>
       </HashRouter>
