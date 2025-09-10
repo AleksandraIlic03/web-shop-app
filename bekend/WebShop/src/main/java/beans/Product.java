@@ -6,7 +6,7 @@ public class Product {
     private String description;
     private String category;
     private double price;
-    private String saleType; // "FIKSNA" ili "AUKCIJA"
+    private String saleType; 
     private String createdAt;
 
     public Product() {
@@ -21,8 +21,6 @@ public class Product {
         this.price = price;
         this.saleType = saleType;
     }
-
-    // GET & SET metode
 
     public String getId() {
         return id;

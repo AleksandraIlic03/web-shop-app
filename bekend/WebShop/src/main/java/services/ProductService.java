@@ -27,10 +27,7 @@ public class ProductService {
 	}
 	
 	@PostConstruct
-	// ctx polje je null u konstruktoru, mora se pozvati nakon konstruktora (@PostConstruct anotacija)
 	public void init() {
-		// Ovaj objekat se instancira vise puta u toku rada aplikacije
-		// Inicijalizacija treba da se obavi samo jednom
 		if (ctx.getAttribute("productDAO") == null) {
 	    	String contextPath = ctx.getRealPath("");
 			ctx.setAttribute("productDAO", new ProductDAO(contextPath));

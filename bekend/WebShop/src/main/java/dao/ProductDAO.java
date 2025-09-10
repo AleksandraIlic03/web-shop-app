@@ -60,7 +60,7 @@ public class ProductDAO {
 	    maxId++;
 	    product.setId(maxId.toString());
 
-	    //  automatski datum
+	 
 	    if (product.getCreatedAt() == null) {
 	        product.setCreatedAt(java.time.LocalDateTime.now()
 	            .format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")));
@@ -84,7 +84,7 @@ public class ProductDAO {
 					continue;
 				StringTokenizer st = new StringTokenizer(line, ";");
 				if (st.countTokens() < 6)
-					continue; // preskoci ako nije dovoljno tokena
+					continue; 
 				String id = st.nextToken().trim();
 				String name = st.nextToken().trim();
 				String description = st.nextToken().trim();
