@@ -21,7 +21,7 @@ export default function ProductDetailsPage() {
   axios.delete(`http://localhost:8080/WebShop/rest/products/${id}`)
     .then(() => {
       alert("Proizvod uspešno obrisan");
-      navigate("/", { replace: true }); 
+      navigate("/products", { replace: true }); 
     })
     .catch(err => {
       console.error(err);
@@ -40,9 +40,11 @@ export default function ProductDetailsPage() {
       <p><strong>Tip prodaje:</strong> {product.saleType}</p>
       <p><strong>Datum objavljivanja:</strong> {product.createdAt}</p>
 
-      <button onClick={() => navigate(`/edit/${product.id}`)}>Izmeni</button>
-      <button onClick={handleDelete}>Obriši</button>
-      <button onClick={() => navigate(-1)}>Nazad</button>
+      <div className="button-group">
+        <button onClick={() => navigate(`/edit/${product.id}`)}>Izmeni</button>
+        <button onClick={handleDelete}>Obriši</button>
+        <button onClick={() => navigate(-1)}>Nazad</button>
+      </div>
     </div>
   );
 }

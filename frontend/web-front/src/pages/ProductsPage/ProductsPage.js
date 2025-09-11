@@ -19,7 +19,15 @@ export default function ProductsPage() {
 
   return (
     <div id="web-shop">
-      <header className="products-header">WebShop</header>
+      <header 
+        className="products-header">WebShop
+        <button 
+          className="home-button" 
+          onClick={() => navigate("/")} >
+          Home
+        </button>
+
+      </header>
 
       <div id="products">
         <div>

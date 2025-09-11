@@ -12,7 +12,7 @@ const validateField = (field, value) => {
   let error = "";
   const val = value ? value.toString() : "";
   switch (field) {
-    case "name":
+    case "name":  
       if (!val.trim()) error = "Naziv je obavezan";
       break;
     case "price":

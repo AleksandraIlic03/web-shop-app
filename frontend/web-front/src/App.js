@@ -4,12 +4,9 @@ import WelcomePage from "./pages/WelcomePage/WelcomePage";
 import ProductsPage from "./pages/ProductsPage/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage/ProductDetailsPage"; 
 import ProductCreatePage from "./pages/ProductCreatePage/ProductCreatePage";
-<<<<<<< HEAD
 import ProductEditPage from "./pages/ProductEditPage/ProductEditPage";
-=======
 
 
->>>>>>> feat/design
 import "./App.css";
 
 function App() {
@@ -22,14 +19,8 @@ function App() {
 
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/details/:id" element={<ProductDetailsPage />} /> 
-<<<<<<< HEAD
           <Route path="/create" element={<ProductCreatePage />} /> 
           <Route path="/edit/:id" element={<ProductEditPage />} />
-=======
-          <Route path="/create" element={<ProductCreatePage />} />
-
-
->>>>>>> feat/design
         </Routes>
       </HashRouter>
     </div>

@@ -22,7 +22,7 @@ export default function ProductEditPage() {
     axios.put(`http://localhost:8080/WebShop/rest/products/${id}`, selectedProduct)
       .then(() => {
         alert("Proizvod uspešno izmenjen");
-        navigate("/", { replace: true }); 
+        navigate("/products", { replace: true }); 
       })
       .catch(err => {
         console.error(err);

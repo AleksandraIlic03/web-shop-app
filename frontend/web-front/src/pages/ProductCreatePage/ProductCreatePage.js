@@ -16,14 +16,14 @@ export default function ProductCreatePage() {
   });
 
   const navigate = useNavigate();
-  const [, dispatch] = useReducer(productsReducer, []); // koristi samo za eventualnu nadogradnju
+  const [, dispatch] = useReducer(productsReducer, []); 
 
   const handleSubmit = () => {
     axios.post("http://localhost:8080/WebShop/rest/products", selectedProduct)
       .then((response) => {
         alert("Novi proizvod uspešno kreiran");
-        dispatch({ type: productActions.ADD, payload: response.data }); // opciono, ako želiš da lokalno ažuriraš
-        navigate("/"); // vraća na listu proizvoda
+        dispatch({ type: productActions.ADD, payload: response.data }); 
+        navigate("/products");
       })
       .catch((err) => {
         console.error(err);
