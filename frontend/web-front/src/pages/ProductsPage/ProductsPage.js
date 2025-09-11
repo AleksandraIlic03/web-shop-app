@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import ProductTable from "./components/ProductTable";
+import ProductContainer from "./components/ProductContainer";
 import { useNavigate } from "react-router-dom"; 
 import { productActions, productsReducer } from "./productsReducer";
 import { useProductsList } from "../../hooks/useProductsList";
@@ -32,7 +32,7 @@ export default function ProductsPage() {
       <div id="products">
         <div>
           <h3>Lista proizvoda</h3>
-          <ProductTable products={products} />
+          <ProductContainer products={products} />
         </div>
       </div>
 

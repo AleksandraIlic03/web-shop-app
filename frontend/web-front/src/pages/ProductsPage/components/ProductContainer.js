@@ -1,7 +1,7 @@
-import "./ProductTable.css";
+import "./ProductContainer.css";
 import { useNavigate } from "react-router-dom"; 
 
-export default function ProductTable({ products }) {
+export default function ProductContainer({ products }) {
   const navigate = useNavigate(); 
 
   if (products.length === 0) {
