@@ -9,7 +9,7 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/WebShop/rest/products/${id}`)
+    axios.get(`http://localhost:3000/products/${id}`)
       .then(res => setProduct(res.data))
       .catch(err => {
         console.error(err);
@@ -18,7 +18,7 @@ export default function ProductDetailsPage() {
   }, [id]);
 
   const handleDelete = () => {
-  axios.delete(`http://localhost:8080/WebShop/rest/products/${id}`)
+  axios.delete(`http://localhost:3000/products/${id}`)
     .then(() => {
       alert("Proizvod uspešno obrisan");
       navigate("/products", { replace: true }); 

@@ -19,7 +19,7 @@ export default function ProductCreatePage() {
   const [, dispatch] = useReducer(productsReducer, []); 
 
   const handleSubmit = () => {
-    axios.post("http://localhost:8080/WebShop/rest/products", selectedProduct)
+    axios.post("http://localhost:3000/products", selectedProduct)
       .then((response) => {
         alert("Novi proizvod uspešno kreiran");
         dispatch({ type: productActions.ADD, payload: response.data }); 

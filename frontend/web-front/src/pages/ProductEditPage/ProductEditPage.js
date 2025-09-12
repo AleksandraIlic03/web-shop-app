@@ -10,7 +10,7 @@ export default function ProductEditPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/WebShop/rest/products/${id}`)
+    axios.get(`http://localhost:3000/products/${id}`)
       .then(res => setSelectedProduct(res.data))
       .catch(err => {
         console.error(err);
@@ -19,7 +19,7 @@ export default function ProductEditPage() {
   }, [id]);
 
   const handleSubmit = () => {
-    axios.put(`http://localhost:8080/WebShop/rest/products/${id}`, selectedProduct)
+    axios.put(`http://localhost:3000/products/${id}`, selectedProduct)
       .then(() => {
         alert("Proizvod uspešno izmenjen");
         navigate("/products", { replace: true }); 

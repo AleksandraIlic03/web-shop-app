@@ -1,2 +1,0 @@
-1;Televizor marke Sony, 51 cm dijagonala;Opis Televizora Sony;Elektronika;22000;FIKSNA
-2;Samsung TV;Opis Samsung TV;Elektronika;25000;FIKSNA

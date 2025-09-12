@@ -7,7 +7,7 @@ export function useProductsList() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/WebShop/rest/products/");
+        const response = await axios.get("http://localhost:3000/products");
         setProducts(response.data);
       } catch (error) {
         console.error("Greška pri učitavanju proizvoda:", error);
