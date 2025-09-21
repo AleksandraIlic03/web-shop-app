@@ -11,19 +11,15 @@ export default function ProductsPage() {
   const navigate = useNavigate();
   const productsList = useProductsList();
 
-  // Provera da li je korisnik ulogovan
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("currentUser"));
     setCurrentUser(user);
-    // Ako nema korisnika, ne navigiramo, samo sakrijemo Logout
   }, []);
 
-  // Postavljanje liste proizvoda
   useEffect(() => {
     dispatch({ type: productActions.SET, payload: productsList });
   }, [productsList]);
 
-  // Logout funkcija
   const handleLogout = () => {
     localStorage.removeItem("currentUser");
     localStorage.removeItem("authToken"); 
@@ -40,9 +36,12 @@ export default function ProductsPage() {
             Home
           </button>
           {currentUser && (
-            <button className="logout-button" onClick={handleLogout}>
-              Logout
-            </button>
+            <>
+              <button className="logout-button" onClick={handleLogout}>
+                Logout
+              </button>
+              <span className="user-name">{currentUser.username} </span>
+            </>
           )}
         </div>
       </header>
@@ -50,14 +49,14 @@ export default function ProductsPage() {
       <div id="products">
         <div>
           <h3>Lista proizvoda</h3>
-          <ProductContainer products={products} /> 
+          <ProductContainer products={products} />
         </div>
       </div>
 
-      {currentUser && (
-        <button className="add-button" onClick={() => navigate("/create")}>
-          Dodaj proizvod
-        </button>
+      {currentUser && currentUser.role === "PRODAVAC" && (
+      <button className="add-button" onClick={() => navigate("/create")}>
+        Dodaj proizvod
+      </button>
       )}
     </div>
   );

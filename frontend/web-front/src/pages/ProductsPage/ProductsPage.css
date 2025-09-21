@@ -18,6 +18,14 @@
   text-align: left;
 }
 
+.user-name {
+  margin-left: 10px;
+  font-weight: bold;
+  color: white;
+  font-size: 0.95rem;
+}
+
+
 .add-button {
   position: fixed; 
   bottom: 50px;    

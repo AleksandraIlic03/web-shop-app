@@ -4,32 +4,75 @@ const ProductDAO = require('../dao/ProductDAO');
 const Product = require('../models/Product');
 const dao = new ProductDAO();
 
-// GET /products
 router.get('/', (req, res) => {
   res.json(dao.findAll());
 });
 
-// GET /products/:id
 router.get('/:id', (req, res) => {
   const product = dao.findProduct(req.params.id);
   res.json(product || {});
 });
 
-// POST /products
 router.post('/', (req, res) => {
-  const p = new Product(null, req.body.name, req.body.description, req.body.category, req.body.price, req.body.saleType);
+  const p = new Product(
+    null,
+    req.body.name,
+    req.body.description,
+    req.body.category,
+    req.body.price,
+    req.body.saleType
+  );
   res.json(dao.save(p));
 });
 
-// PUT /products/:id
 router.put('/:id', (req, res) => {
-  const p = new Product(req.params.id, req.body.name, req.body.description, req.body.category, req.body.price, req.body.saleType);
+  const p = new Product(
+    req.params.id,
+    req.body.name,
+    req.body.description,
+    req.body.category,
+    req.body.price,
+    req.body.saleType
+  );
   res.json(dao.updateProduct(req.params.id, p));
 });
 
-// DELETE /products/:id
 router.delete('/:id', (req, res) => {
   res.json({ success: dao.deleteProduct(req.params.id) });
+});
+
+router.post('/:id/buy', (req, res) => {
+  const { username } = req.body;
+  const product = dao.buyProduct(req.params.id, username);
+  if (!product) return res.status(400).json({ message: "Proizvod nije dostupan za kupovinu" });
+  res.json(product);
+});
+
+router.post('/:id/auction', (req, res) => {
+  const { username, offerPrice } = req.body;
+  const product = dao.bidProduct(req.params.id, username, Number(offerPrice));
+  if (!product) return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
+  res.json(product);
+});
+
+router.post('/:id/approve', (req, res) => {
+  const product = dao.approveProduct(req.params.id);
+  if (!product) return res.status(400).json({ message: "Proizvod nije u statusu Obrada" });
+  res.json(product);
+});
+
+router.post('/:id/reject', (req, res) => {
+  const { reason } = req.body;
+  const product = dao.rejectProduct(req.params.id, reason);
+  if (!product) return res.status(400).json({ message: "Proizvod nije u statusu Obrada" });
+  res.json(product);
+});
+
+router.post('/:id/cancel', (req, res) => {
+  const { username } = req.body;
+  const product = dao.cancelPurchase(req.params.id, username);
+  if (!product) return res.status(400).json({ message: "Ne možete otkazati kupovinu" });
+  res.json(product);
 });
 
 module.exports = router;

@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const User = require('../models/User');
 
+
 class UserDAO {
   constructor() {
     this.filePath = path.join(__dirname, '../data/users.txt');
@@ -29,6 +30,9 @@ class UserDAO {
     if (!user || user.password !== password) return null;
     return user;
   }
+
+  
+
 }
 
 module.exports = UserDAO;

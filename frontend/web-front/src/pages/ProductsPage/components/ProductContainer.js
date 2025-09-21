@@ -1,8 +1,8 @@
 import "./ProductContainer.css";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 
 export default function ProductContainer({ products }) {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
   if (products.length === 0) {
     return <div>Nema proizvoda za prikaz.</div>;
@@ -17,7 +17,9 @@ export default function ProductContainer({ products }) {
             <p className="product-price">{p.price} RSD</p>
           </div>
           <div className="product-actions">
-            <button className="details" onClick={() => navigate(`/details/${p.id}`)}>Prikaži proizvod</button>
+            <button className="details" onClick={() => navigate(`/details/${p.id}`)}>
+              Prikaži proizvod
+            </button>
           </div>
         </div>
       ))}

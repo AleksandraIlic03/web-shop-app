@@ -19,19 +19,14 @@ export default function LoginPage() {
     }
 
     try {
-      // koristimo pravi URL za backend
       const res = await axios.post("http://localhost:3000/user/login", {
         username,
         password,
       });
 
-      // backend vraća ceo user objekat
       const user = res.data;
-
-      // čuvamo u localStorage
       localStorage.setItem("currentUser", JSON.stringify(user));
 
-      // idemo na stranicu proizvoda
       navigate("/products");
     } catch (err) {
       console.error(err);
@@ -67,6 +62,15 @@ export default function LoginPage() {
           {error && <div className="error">{error}</div>}
           <button type="submit" className="login-button">Prijavi se</button>
         </form>
+
+        {/* Dugme za povratak na početnu stranu */}
+        <button 
+          className="back-button"
+          onClick={() => navigate("/")}
+          style={{ marginTop: "15px" }}
+        >
+          Nazad
+        </button>
       </div>
     </div>
   );

@@ -15,9 +15,9 @@
 }
 
 .button-link {
-  text-decoration: none; /* uklanja underline sa linka */
-  margin: 10px 0; /* razmak između dugmadi */
-  width: 200px; /* iste širine za oba dugmeta */
+  text-decoration: none; 
+  margin: 10px 0; 
+  width: 200px; 
 }
 
 .welcome-button {
@@ -29,7 +29,7 @@
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s;
-  width: 100%; /* dugme popunjava širinu linka */
+  width: 100%; 
 }
 
 .welcome-button:hover {
