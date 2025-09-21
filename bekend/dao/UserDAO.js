@@ -1,0 +1,34 @@
+const fs = require('fs');
+const path = require('path');
+const User = require('../models/User');
+
+class UserDAO {
+  constructor() {
+    this.filePath = path.join(__dirname, '../data/users.txt');
+    this.users = {};
+    this.loadUsers();
+  }
+
+  loadUsers() {
+    if (!fs.existsSync(this.filePath)) return;
+    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+      const [id, username, password, role] = line.split(';');
+      this.users[id] = new User(id, username, password, role);
+    }
+  }
+
+  findByUsername(username) {
+    return Object.values(this.users).find(u => u.username === username) || null;
+  }
+
+  authenticate(username, password) {
+    const user = this.findByUsername(username);
+    if (!user || user.password !== password) return null;
+    return user;
+  }
+}
+
+module.exports = UserDAO;

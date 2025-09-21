@@ -3,4 +3,4 @@
 4;Samsung TV;Opis Samsung TV;Elektronika;56000;FIKSNA;12/09/2025
 5;Haljina;Plava;Moda;3200;FIKSNA;12/09/2025
 7;Galaxy S23;Pametni telefon;Elektronika;123000;FIKSNA;12/09/2025
-8;Majica;Odeca;Moda;1400;FIKSNA;12/09/2025
+8;Majicaaaa;Odeca;Moda;1400;FIKSNA;12/09/2025

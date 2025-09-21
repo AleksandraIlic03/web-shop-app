@@ -59,3 +59,20 @@
   gap: 2rem;
 }
 
+.logout-button {
+  position: fixed; 
+  top: 2px;    
+  right: 150px; 
+  padding: 1rem 1.5rem; 
+  font-size: 0.9rem;
+  border-radius: 8px;
+  background-color: #FFFAF0;
+  border: 1px solid #48252F;
+  color: #48252F;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.logout-button:hover {
+  background-color: #f0f0f0;
+}
