@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 const ProductDAO = require('../dao/ProductDAO');
@@ -21,7 +20,8 @@ router.post('/', (req, res) => {
     req.body.description,
     req.body.category,
     req.body.price,
-    req.body.saleType
+    req.body.saleType,
+    req.body.sellerId
   );
   res.json(dao.save(p));
 });
@@ -33,7 +33,8 @@ router.put('/:id', (req, res) => {
     req.body.description,
     req.body.category,
     req.body.price,
-    req.body.saleType
+    req.body.saleType,
+    req.body.sellerId
   );
   res.json(dao.updateProduct(req.params.id, p));
 });
@@ -43,8 +44,8 @@ router.delete('/:id', (req, res) => {
 });
 
 router.post('/:id/buy', (req, res) => {
-  const { username } = req.body;
-  const product = dao.buyProduct(req.params.id, username);
+  const { userId } = req.body; 
+  const product = dao.buyProduct(req.params.id, userId);
   if (!product) return res.status(400).json({ message: "Proizvod nije dostupan za kupovinu" });
   res.json(product);
 });

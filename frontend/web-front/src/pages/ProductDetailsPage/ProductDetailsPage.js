@@ -26,24 +26,43 @@ export default function ProductDetailsPage() {
   };
 
   const handleBuy = async () => {
-    if (!currentUser || currentUser.role !== "KUPAC") return alert("Samo kupac može da kupi proizvod");
-
+    if (!currentUser || currentUser.role !== "KUPAC") {
+      return alert("Samo kupac može da kupi proizvod");
+    }
+  
     try {
       if (product.saleType === "FIKSNA") {
-        await axios.post(`http://localhost:3000/products/${product.id}/buy`, { username: currentUser.username });
+        await axios.post(`http://localhost:3000/products/${product.id}/buy`, { userId: currentUser.id });
         alert("Kupovina uspešna!");
       } else if (product.saleType === "AUKCIJA") {
-        if (!offer || Number(offer) <= product.price) return alert("Ponuda mora biti veća od trenutne cene");
-        await axios.post(`http://localhost:3000/products/${product.id}/auction`, { username: currentUser.username, offerPrice: Number(offer) });
+        if (!offer || Number(offer) <= product.price) {
+          return alert("Ponuda mora biti veća od trenutne cene");
+        }
+  
+        await axios.post(
+          `http://localhost:3000/products/${product.id}/auction`,
+          { username: currentUser.username, offerPrice: Number(offer) }
+        );
         alert("Ponuda uspešno poslata!");
         setOffer("");
       }
+  
+      // Osveži proizvod sa backend-a
       const res = await axios.get(`http://localhost:3000/products/${product.id}`);
       setProduct(res.data);
+  
+      // Dodavanje proizvoda u listu kupca (lokalno)
+      if (!currentUser.products) currentUser.products = [];
+      if (!currentUser.products.includes(product.id)) {
+        currentUser.products.push(product.id);
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      }
+  
     } catch (err) {
       alert(err.response?.data?.message || "Greška pri kupovini");
     }
   };
+  
 
   if (!product) return <div>Učitavanje...</div>;
 

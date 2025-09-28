@@ -1,6 +1,2 @@
-1;Laptop HP 15;Laptop sa i5 procesorom i 8GB RAM;Elektronika;900000;AUKCIJA;01.09.2025;Na prodaju;;kupac1;;
-3;Dell Monitor;27” monitor za rad i gaming;Elektronika;27800;FIKSNA;12/09/2025;Obrada;kupac1;;;
-4;Samsung TV;Opis Samsung TV;Elektronika;56000;FIKSNA;12/09/2025;Obrada;kupac2;;;
-5;Haljina;Plava;Moda;3200;FIKSNA;12/09/2025;Obrada;kupac1;;;
-7;Galaxy S23;Pametni telefon;Elektronika;123000;FIKSNA;12/09/2025;Na prodaju;;;;
-8;Majicaaaa;Odeca;Moda;1400;FIKSNA;12/09/2025;Na prodaju;;;;
+1;proba1;proba1;Elektronika;2011;FIKSNA;3;29/09/2025;;Na prodaju;;;;;
+2;proba2;proba2;proba2;20000;FIKSNA;3;29/09/2025;;Obrada;1;;;;

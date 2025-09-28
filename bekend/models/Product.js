@@ -6,11 +6,14 @@ class Product {
     category,
     price,
     saleType,
+    sellerId,
     createdAt,
+    offers = [],
     status = "Na prodaju",
-    buyer = null,
-    auctionEnd = null,
-    rejectionReason = null
+    buyerId,
+    auctionEndDate = null,
+    rejectionReason = null,
+    deleted
   ) {
     if (!name || !name.trim()) throw new Error("Naziv je obavezan");
     if (!description || !description.trim()) throw new Error("Opis je obavezan");
@@ -24,12 +27,16 @@ class Product {
     this.category = category;
     this.price = price;
     this.saleType = saleType;
+    this.offers = offers;
+    this.currentHighestOffer = offers.length > 0 ? Math.max(...offers.map(o => o.price)) : 0;
     this.createdAt = createdAt || new Date().toLocaleDateString();
     this.status = status;
-    this.buyer = buyer;
-    this.currentBidder = null;
-    this.auctionEnd = auctionEnd;
+    this.sellerId = sellerId;
+    this.buyerId = buyerId;
+    this.currentBidder = null; 
+    this.auctionEndDate = auctionEndDate;
     this.rejectionReason = rejectionReason;
+    this.deleted = deleted; 
   }
 }
 module.exports = Product;

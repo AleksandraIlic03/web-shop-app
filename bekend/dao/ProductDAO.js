@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const Product = require('../models/Product');
+const UserDAO = require('./UserDAO');
+const { use } = require('../routes/products');
 
 class ProductDAO {
   constructor() {
@@ -12,9 +14,11 @@ class ProductDAO {
   loadProducts() {
     if (!fs.existsSync(this.filePath)) return;
     const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+
     for (let line of lines) {
       line = line.trim();
       if (!line) continue;
+
       const [
         id,
         name,
@@ -22,13 +26,26 @@ class ProductDAO {
         category,
         price,
         saleType,
+        sellerId,
         createdAt,
+        offersString,
         status,
-        buyer,
+        buyerName,
         currentBidder,
-        auctionEnd,
-        rejectionReason
+        auctionEndDate,
+        rejectionReason,
+        deleted
       ] = line.split(';');
+
+      if (deleted === "true") continue;
+
+      const offers = offersString
+        ? offersString.split('|').map(o => {
+            const [userId, offerPrice] = o.split(',');
+            return { userId, price: parseFloat(offerPrice) };
+          })
+        : [];
+
       const product = new Product(
         id,
         name,
@@ -36,12 +53,16 @@ class ProductDAO {
         category,
         parseFloat(price),
         saleType,
+        sellerId,
         createdAt,
+        offers,
         status,
-        buyer,
-        auctionEnd,
-        rejectionReason
+        buyerName,
+        auctionEndDate,
+        rejectionReason,
+        deleted === "true"
       );
+
       product.currentBidder = currentBidder || null;
       this.products[id] = product;
     }
@@ -56,23 +77,18 @@ class ProductDAO {
         p.category,
         p.price,
         p.saleType,
+        p.sellerId,
         p.createdAt,
+        p.offers.map(o => `${o.userId},${o.price}`).join('|'),
         p.status,
-        p.buyer || "",
+        p.buyerId || "",
         p.currentBidder || "",
-        p.auctionEnd || "",
-        p.rejectionReason || ""
+        p.auctionEndDate || "",
+        p.rejectionReason || "",
+        p.deleted
       ].join(';')
     );
     fs.writeFileSync(this.filePath, lines.join('\n'));
-  }
-
-  findAll() {
-    return Object.values(this.products);
-  }
-
-  findProduct(id) {
-    return this.products[id] || null;
   }
 
   save(product) {
@@ -80,34 +96,89 @@ class ProductDAO {
     product.id = (maxId + 1).toString();
     this.products[product.id] = product;
     this.saveProducts();
+
+    const userDAO = new UserDAO();
+    const seller = userDAO.users[product.sellerId];
+    if (seller) {
+      if (!seller.products) seller.products = [];
+      if (!seller.products.includes(product.id)) {
+        seller.products.push(product.id);
+      }
+      userDAO.updateUser(seller.id, seller);
+    }
+
     return product;
   }
 
   updateProduct(id, product) {
     if (!this.products[id]) return this.save(product);
+
     const p = this.products[id];
     p.name = product.name;
     p.description = product.description;
     p.category = product.category;
     p.price = product.price;
     p.saleType = product.saleType;
+    p.sellerId = product.sellerId;
+    p.buyerId = product.buyerId;
+
     this.saveProducts();
+
+    const userDAO = new UserDAO();
+    const seller = userDAO.users[p.sellerId];
+    if (seller) {
+      if (!seller.products) seller.products = [];
+      if (!seller.products.includes(p.id)) seller.addProduct(p.id);
+      userDAO.updateUser(seller.id, seller);
+    }
+
     return p;
   }
 
+  findAll() {
+    return Object.values(this.products).filter(p => p.status !== "Obrada");
+  }
+  
+  
+
+  findProduct(id) {
+    return this.products[id] || null;
+  }
+
   deleteProduct(id) {
-    if (!this.products[id]) return false;
-    delete this.products[id];
+    const product = this.findProduct(id);
+    if (!product) return false;
+
+    product.deleted = true;
     this.saveProducts();
     return true;
   }
 
-  buyProduct(id, buyerUsername) {
+  buyProduct(id, userId) {
     const product = this.findProduct(id);
     if (!product || product.status !== "Na prodaju") return null;
+
     product.status = "Obrada";
-    product.buyer = buyerUsername;
+    product.buyerId = userId;
     this.saveProducts();
+
+    const userDAO = new UserDAO();
+
+    const seller = userDAO.users[product.sellerId];
+    if (seller && seller.products) {
+      seller.products = seller.products.filter(pid => pid !== product.id);
+      userDAO.updateUser(seller.id, seller);
+    }
+
+    const buyer = userDAO.users[product.buyerId];
+    if (buyer) {
+      if (!buyer.products) buyer.products = [];
+      if (!buyer.products.includes(product.id)) {
+        buyer.products.push(product.id);
+      }
+      userDAO.updateUser(buyer.id, buyer);
+    }
+
     return product;
   }
 
@@ -116,7 +187,7 @@ class ProductDAO {
     if (!product || product.saleType !== "AUKCIJA") return null;
 
     const now = new Date();
-    if (product.auctionEnd && now > new Date(product.auctionEnd)) {
+    if (product.auctionEndDate && now > new Date(product.auctionEndDate)) {
       product.status = "Obrada";
       this.saveProducts();
       return null;
@@ -147,11 +218,11 @@ class ProductDAO {
     return product;
   }
 
-  cancelPurchase(id, username) {
+  cancelPurchase(id, userId) {
     const product = this.findProduct(id);
-    if (!product || product.status !== "Obrada" || product.buyer !== username) return null;
+    if (!product || product.status !== "Obrada" || product.buyerId !== userId) return null;
     product.status = "Na prodaju";
-    product.buyer = null;
+    product.buyerId = null;
     product.currentBidder = null;
     this.saveProducts();
     return product;
