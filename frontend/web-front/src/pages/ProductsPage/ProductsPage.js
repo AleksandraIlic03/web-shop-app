@@ -42,7 +42,7 @@ export default function ProductsPage() {
   useEffect(() => {
     if (!productsList) return;
   
-    let filtered = productsList.filter(p => p.status !== "Obrada");
+    let filtered = productsList.filter(p => p.status === "Na prodaju");
   
     if (currentUser && currentUser.role === "PRODAVAC") {
       filtered = filtered.filter(p => p.sellerId === currentUser.id);

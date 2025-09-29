@@ -32,12 +32,16 @@ class ProductDAO {
       if (deleted === "true") continue;
 
       const offerIds = offersString ? offersString.split('|') : [];
+      const offers = offerIds
+        .map(oid => this.offerDAO.getOffer(oid))
+        .filter(o => o); 
 
       const product = new Product(
         id, name, description, category, Number(price), saleType, sellerId,
-        createdAt, offerIds, status, buyerId,  isAuctionActive === 'true',
-        rejectionReason, deleted === 'false'
+        createdAt, offers, status, buyerId, currentBidder,
+        isAuctionActive === 'true', rejectionReason, deleted === 'true'
       );
+
 
       product.currentBidder = currentBidder || null;
       this.products[id] = product;
@@ -50,8 +54,8 @@ class ProductDAO {
       [
         p.id, p.name, p.description, p.category, p.price, p.saleType,
         p.sellerId, p.createdAt,
-        (p.offers || []).join('|'),   // samo ID-jevi
-        p.status, p.buyerId || "", p.currentBidder || "",
+        (p.offers || []).map(o => (typeof o === 'string' ? o : o.id)).join('|'),
+        p.status, p.buyerId || "", p.currentBidder || "", 
         p.isAuctionActive, p.rejectionReason || "", p.deleted
       ].join(';')
     );
@@ -88,10 +92,14 @@ class ProductDAO {
     p.price = product.price;
     p.saleType = product.saleType;
     p.sellerId = product.sellerId;
+    p.createdAt = product.createdAt;
     p.buyerId = product.buyerId;
-    p.isAuctionActive = product.isAuctionActive;
-    p.offers = product.offers;
+    p.offers = product.offers; 
+    p.currentHighestOffer = product.currentHighestOffer
     p.currentBidder = product.currentBidder;
+    p.isAuctionActive = product.isAuctionActive;
+    p.rejectionReason = product.rejectionReason;
+    p.deleted = product.deleted;
 
     this.saveProducts();
 
@@ -158,7 +166,8 @@ class ProductDAO {
 
     try {
       const offer = this.offerDAO.addOffer(buyerId, price);
-      product.offers.push(offer.id); 
+      if (!product.offers) product.offers = [];
+        product.offers.push(offer);
 
       // Ako je ovo najveća ponuda, ažuriraj cenu i trenutnog kupca
       if (!product.price || price > product.price) {
@@ -167,6 +176,7 @@ class ProductDAO {
       }
 
       this.saveProducts();
+      
       return product;
     } catch (err) {
       console.error(err.message);
@@ -287,6 +297,7 @@ cancelPurchase(id) {
   product.status = "Na prodaju";
   product.buyerId = null;
   product.currentBidder = null;
+  product.isAuctionActive = true;
 
   this.updateProduct(product.id, product);
 
