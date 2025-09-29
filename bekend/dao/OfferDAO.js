@@ -33,11 +33,14 @@ class OfferDAO {
     const maxId = Object.keys(this.offers).length === 0 ? 0
       : Math.max(...Object.keys(this.offers).map(x => parseInt(x)));
     const id = (maxId + 1).toString();
-    const offer = new Offer(id, buyerId, price);
+  
+    const offer = new Offer(id, Number(price), buyerId);
+  
     this.offers[id] = offer;
     this.saveOffers(); 
     return offer;
   }
+  
 
   getOffer(id) {
     return this.offers[id] || null;

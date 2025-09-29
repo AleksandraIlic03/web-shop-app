@@ -173,6 +173,7 @@ class ProductDAO {
       if (!product.price || price > product.price) {
         product.price = price;
         product.currentBidder = buyerId;
+        product.currentHighestOffer = price;
       }
 
       this.saveProducts();

@@ -23,7 +23,7 @@ html, body {
   gap: 1rem;
   justify-content: center;
   box-sizing: border-box;
-  margin-top: 70px; 
+  margin-top: 20px; 
 }
 
 .products-header {
@@ -35,7 +35,7 @@ html, body {
   color: white; 
   font-size: 1.5rem;
   font-weight: bold;
-  padding: 15px 20px; 
+  padding: 10px 10px; 
   display: flex; 
   justify-content: space-between; 
   align-items: center;

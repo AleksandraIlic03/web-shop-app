@@ -26,8 +26,6 @@ export default function PurchasesContainer({ products }) {
         <div key={p.id} className="purchase-card">
           <div className="purchase-details">
             <h3 className="purchase-name">{p.name}</h3>
-            <p className="purchase-price">{p.price} RSD</p>
-            <p className="purchase-status">Status: {p.status}</p>
           </div>
           <div className="purchase-actions">
             <button

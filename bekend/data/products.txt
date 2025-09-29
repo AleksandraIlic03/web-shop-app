@@ -1,0 +1,13 @@
+1;Laptop Lenovo;laptop;Elektronika;45000;AUKCIJA;3;30/09/2025;;Na prodaju;;;true;;false
+2;Bicikl MTB;biciklo;Sport i rekreacija;120;FIKSNA;3;30/09/2025;;Na prodaju;;;true;;false
+3;Sat;Casio;Modni dodaci;4700;AUKCIJA;3;30/09/2025;1|2;Na prodaju;;1;true;;false
+4;Stol za trpezariju;Drveni stol;Nameštaj;15000;AUKCIJA;3;30/09/2025;;Na prodaju;;;true;;false
+5;Kamera GoPro;4K snimanje;Elektronika;11000;FIKSNA;3;30/09/2025;;Na prodaju;;;true;;false
+6;Rukavice za teretanu;Kožne rukavice za vežbanje;Sport i rekreacija;1200;AUKCIJA;3;30/09/2025;;Na prodaju;;;true;;false
+7;Biciklistička kaciga;veličina M;Sport i rekreacija;3400;FIKSNA;4;30/09/2025;;Na prodaju;;;true;;false
+8;Torba putna;50L;Moda;3400;FIKSNA;4;30/09/2025;;Na prodaju;;;true;;false
+9;Laptop Acer;Laptop sa Intel i7;Elektronika;87000;FIKSNA;4;30/09/2025;;Obrada;1;;true;;false
+10;Set tanjira;Keramički set 12 komada;Dom i kuća;8000;AUKCIJA;4;30/09/2025;;Na prodaju;;;true;;false
+11;Zimske čizme;Vodootporne;Moda;5000;FIKSNA;4;30/09/2025;;Na prodaju;;;true;;false
+12;Punjiva baterija;AA baterije;Elektronika;300;AUKCIJA;4;30/09/2025;;Na prodaju;;;true;;false
+13;Električna gitara;Sa pojacalom;Muzika;3500;FIKSNA;4;30/09/2025;;Na prodaju;;;true;;false
