@@ -1,0 +1,179 @@
+.ppc-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 800px;
+    margin: 20px auto; 
+}
+
+.ppc-no-products {
+    text-align: center;
+    color: #6c757d;
+    font-size: 1.1em;
+    padding: 20px;
+}
+
+.ppc-card {
+    border: 1px solid #e9ecef;
+    border-left: 5px solid #48252F;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    background-color: #ffffff;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ppc-card:hover {
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+
+.ppc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.ppc-header h3 {
+    margin: 0;
+    font-size: 22px;
+    color: #343a40;
+}
+
+.ppc-price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #28a745;
+    background-color: #e2f0e8;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+.ppc-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 5px 10px;
+    margin-bottom: 20px;
+}
+
+.ppc-details-grid p {
+    margin: 0;
+    font-size: 20px;
+    color: #495057;
+}
+
+.ppc-details-grid p strong {
+    font-weight: 600;
+    color: #343a40;
+}
+
+.ppc-details-grid p:first-child,
+.ppc-details-grid p:nth-child(3) {
+    font-size: 20px; 
+    font-weight: 700;
+    color: #343a40;
+    margin-left: 180px;
+}
+
+
+.ppc-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.ppc-actions button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ppc-actions button:hover {
+    transform: translateY(-1px);
+}
+
+.ppc-approve-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.ppc-approve-btn:hover {
+    background-color: #218838;
+}
+
+.ppc-reject-toggle-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.ppc-reject-toggle-btn:hover {
+    background-color: #c82333;
+}
+
+
+.ppc-reject-reason {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #ced4da;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.ppc-reject-reason input {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 15px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    transition: border-color 0.2s;
+}
+
+.ppc-reject-reason input:focus {
+    border-color: #48252F;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.ppc-reject-reason button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.ppc-confirm-reject-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.ppc-confirm-reject-btn:hover:not(:disabled) {
+    background-color: #c82333;
+}
+
+.ppc-confirm-reject-btn:disabled {
+    background-color: #f0a7ae;
+    cursor: not-allowed;
+}
+
+.ppc-cancel-btn {
+    background-color: #6c757d;
+    color: white;
+}
+
+.ppc-cancel-btn:hover {
+    background-color: #5a6268;
+}

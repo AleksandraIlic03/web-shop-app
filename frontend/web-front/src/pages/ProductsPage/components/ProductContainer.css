@@ -1,72 +1,142 @@
-/* Reset osnovnih stilova */
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   overflow-x: hidden;
-  font-family: Arial, sans-serif;
-  background-color: #FFFAF0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /* Zadržana originalna pastelna pozadina tela */
+  background: linear-gradient(135deg, #FFFAF0 0%, #FFF5E6 100%); 
 }
 
-/* Grid kontejner za proizvode */
 .product-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  padding: 20px;
-  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* fleksibilne kolone */
+  gap: 20px; 
+  padding: 20px 10px; 
+  width: 100%;        /* zauzima celu širinu roditelja */
+  max-width: 100%;    /* sprečava horizontalni scroll */
   box-sizing: border-box;
-  justify-items: center; /* centrira kartice kada su manje od širine */
 }
 
 .product-card {
-  position: relative;       /* da dugme može biti apsolutno unutar kartice */
-  background-color: #FFFAF0;
-  border: 1px solid hsl(0, 0%, 66%);
-  border-radius: 12px;
-  padding: 16px;
+  position: relative;
+  /* NOVI STIL: Zamena bele kartice sa blagom, toplom bojom (npr. Very Light Beige ili Cream) */
+  background: #FDFBF8; 
+  border-radius: 20px;
+  padding: 28px 24px;
   text-align: center;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 300px;
-  min-height: 130px;        /* minimalna visina kartice */
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  /* Ažurirana senka za bolji utisak na svetloj pozadini */
+  box-shadow: 0 8px 24px rgba(72, 37, 47, 0.1); 
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  /* Zadržan akcenat na vrhu kartice */
+  background: linear-gradient(90deg, #48252F 0%, #75394a 100%); 
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  /* Jača senka na hoveru */
+  box-shadow: 0 12px 40px rgba(72, 37, 47, 0.15); 
+}
+
+.product-card:hover::before {
+  transform: scaleX(1);
 }
 
 .product-details {
-  margin-bottom: 40px;      /* ostavlja prostor za dugme na dnu */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 0;
 }
 
-
 .product-name {
-  font-size: 1.2rem;
-  margin: 0 0 8px 0;
-  color: #333;
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin: 0;
+  color: #48252F;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+  padding: 12px 16px;
+  border-radius: 10px;
+  /* NOVI STIL: Blago tamnija pozadina za kontrast sa novom bojom kartice */
+  background: linear-gradient(135deg, rgba(72, 37, 47, 0.04) 0%, rgba(117, 57, 74, 0.03) 100%);
+  border: 2px solid rgba(72, 37, 47, 0.1);
+  box-shadow: 0 2px 8px rgba(72, 37, 47, 0.05);
 }
 
 .product-price {
-  font-size: 1rem;
-  color: #666;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #75394a;
   margin: 0;
+  display: inline-block;
+  padding: 8px 20px;
+  /* NOVI STIL: Manja transparentnost za bolju vidljivost */
+  background: rgba(117, 57, 74, 0.05); 
+  border-radius: 12px;
+  border: 1px dashed rgba(117, 57, 74, 0.2);
 }
 
-/* Dugme uvek pri dnu */
-.details { 
-  position: absolute;
-  bottom: 16px;             /* udaljeno od dna kartice */
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.5rem 1.2rem;
+.product-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.details {
+  width: 100%;
+  padding: 14px 24px;
+  left: 30px;
   border: none;
-  border-radius: 8px;
-  background-color: #48252F;
-  color: #fff;
+  border-radius: 12px;
+  /* Zadržan gradient za dugme */
+  background: linear-gradient(135deg, #48252F 0%, #5d2f3d 100%); 
+  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  max-width: 180px;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(72, 37, 47, 0.3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
 .details:hover {
-  background-color: #75394a;
+  /* Zadržan hover efekat dugmeta */
+  background: linear-gradient(135deg, #75394a 0%, #8d4659 100%);
+  box-shadow: 0 6px 20px rgba(117, 57, 74, 0.4);
+  transform: translateY(-2px);
+}
+
+.details:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(72, 37, 47, 0.3);
+}
+
+@media (max-width: 768px) {
+  .product-container {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 12px 8px;
+  }
 }

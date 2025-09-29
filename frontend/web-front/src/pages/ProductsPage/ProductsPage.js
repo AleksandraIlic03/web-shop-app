@@ -1,3 +1,5 @@
+// ProductsPage.jsx
+
 import React, { useEffect, useReducer, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductContainer from "./components/ProductContainer";
@@ -14,7 +16,7 @@ const UserDropdown = ({ username, handleLogout }) => {
         <span className="user-name">{username}</span>
         <span className="dropdown-arrow">{isOpen ? '▲' : '▼'}</span>
       </div>
-      {/* Meni koji se prikazuje na klik */}
+    
       {isOpen && (
         <div className="dropdown-menu">
           <button className="logout-button-dropdown" onClick={handleLogout}>
@@ -66,7 +68,12 @@ export default function ProductsPage() {
               Offers
             </button>
           )}
-          
+
+            {currentUser && currentUser.role === "PRODAVAC" && (
+                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
+                  Porudžbine na obradi
+                </button>
+              )}
         </div>
 
         <div className="header-right">
@@ -79,10 +86,11 @@ export default function ProductsPage() {
       </header>
 
       <div id="products">
-        <div>
-          <h3>Lista proizvoda</h3>
-          <ProductContainer products={products} />
-        </div>
+        {/* ISPRAVKA: Uklonjen je suvišni div koji je uzrokovao horizontalni skrol */}
+        
+        <h3>Lista proizvoda</h3>
+        <ProductContainer products={products} />
+        
       </div>
 
       {currentUser && currentUser.role === "PRODAVAC" && (

@@ -1,0 +1,68 @@
+#pending-orders-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  width: 100%;
+}
+
+.products-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid #ccc;
+  width: 100%;
+  background-color: #48252F;
+}
+
+
+#products {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  margin-top: 40px;
+  width: 80%; 
+}
+
+#products h3 {
+  font-size: 24px;
+  text-align: center; 
+  margin-bottom: 20px; 
+}
+
+
+.pending-orders {
+  padding: 20px;
+}
+
+.pending-orders table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pending-orders th,
+.pending-orders td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center; 
+}
+
+.pending-orders th {
+  background-color: #f2f2f2;
+}
+
+.reject-reason {
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.reject-reason input {
+  padding: 5px;
+  width: 200px;
+}
+
+.reject-reason button {
+  padding: 5px 10px;
+}

@@ -60,12 +60,13 @@ export default function OffersPage() {
         <div className="header-left">
           <span className="logo-text">WebShop</span>
 
-          <button
-            className="nav-button home-button"
-            onClick={() => navigate("/")}
-          >
-            Home
-          </button>
+                <button
+                  className="nav-button home-button"
+                  onClick={() => navigate("/products")}>
+                  Lista proizvoda
+                </button>
+
+
         </div>
 
         <div className="header-right">
