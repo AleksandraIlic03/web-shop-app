@@ -219,32 +219,13 @@ class ProductDAO {
     this.saveProducts();
     return product;
   }
+  
 
-  findProductsInProcessing(sellerId) {
-    const productsInProcessing = Object.values(this.products).filter(p => 
-        p.status === "Obrada" && 
-        p.sellerId === sellerId
-    );
-    
-    const userDAO = new UserDAO();
+  findAllByStatus(status) {
+    return Object.values(this.products).filter(p => p.status === status);
+  }
 
-    return productsInProcessing.map(product => {
-        const buyer = userDAO.findUser(product.buyerId);
-        
-        // Vraćamo objekat prilagođen prikazu na OffersPage
-        return {
-            id: product.id,
-            title: product.name, 
-            description: product.description,
-            category: product.category,
-            price: product.price, 
-            type: product.saleType === "FIKSNA" ? "Kupovina (Fiksna cena)" : "Aukcija (Pobeda)",
-            date: product.createdAt,
-            buyer: buyer ? buyer.username : `Nepoznat kupac (ID: ${product.buyerId})`,
-            buyerId: product.buyerId,
-        };
-    });
-}
+  
 }
 
 module.exports = ProductDAO;

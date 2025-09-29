@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductContainer from "./components/ProductContainer";
-import { productActions, productsReducer } from "./productsReducer";
+import { productActions, productsReducer } from "./productsReducer.js";
 import { useProductsList } from "../../hooks/useProductsList";
 import "./ProductsPage.css";
 
@@ -12,7 +12,7 @@ const UserDropdown = ({ username, handleLogout }) => {
     <div className="user-dropdown">
       <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
         <span className="user-name">{username}</span>
-        <span className="dropdown-arrow">{isOpen ? '∧' : '∨'}</span>
+        <span className="dropdown-arrow">{isOpen ? '▲' : '▼'}</span>
       </div>
       {/* Meni koji se prikazuje na klik */}
       {isOpen && (
@@ -57,11 +57,7 @@ export default function ProductsPage() {
           <button className="nav-button home-button" onClick={() => navigate("/")}>
             Home
           </button>
-          {currentUser && currentUser.role === "PRODAVAC" && (
-            <button className="nav-button offers-button" onClick={() => navigate("/offers")}>
-              Offers
-            </button>
-          )}
+          
         </div>
 
         <div className="header-right">

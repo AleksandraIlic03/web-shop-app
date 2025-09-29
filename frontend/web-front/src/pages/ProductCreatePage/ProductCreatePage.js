@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import ProductForm from "../ProductsPage/components/ProductForm";
-import { productActions, productsReducer } from "../ProductsPage/productsReducer";
+import { productActions, productsReducer } from "../ProductsPage/productsReducer.js";
 import { useReducer } from "react";
 import "./CreateProductPage.css";
 

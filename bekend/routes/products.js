@@ -8,10 +8,44 @@ router.get('/', (req, res) => {
   res.json(dao.findAll());
 });
 
-router.get('/:id', (req, res) => {
-  const product = dao.findProduct(req.params.id);
-  res.json(product || {});
+router.get('/requests', (req, res) => {
+  res.json(dao.findAllByStatus("Obrada"));
 });
+
+// Odobri zahtev
+router.post('/:id/approve', (req, res) => {
+  const product = dao.approveProduct(req.params.id);
+  if (!product) {
+    return res.status(400).json({ 
+      message: "Proizvod nije pronađen ili nije u statusu 'Obrada'" 
+    });
+  }
+  res.json(product);
+});
+
+// Odbij zahtev
+router.post('/:id/reject', (req, res) => {
+  const { reason } = req.body;
+  
+  if (!reason || !reason.trim()) {
+    return res.status(400).json({ 
+      message: "Razlog odbijanja je obavezan" 
+    });
+  }
+  
+  const product = dao.rejectProduct(req.params.id, reason);
+  if (!product) {
+    return res.status(400).json({ 
+      message: "Proizvod nije pronađen ili nije u statusu 'Obrada'" 
+    });
+  }
+  res.json(product);
+  });
+
+  router.get('/:id', (req, res) => {
+    const product = dao.findProduct(req.params.id);
+    res.json(product || {});
+  });
 
 router.post('/', (req, res) => {
   const p = new Product(
@@ -57,19 +91,6 @@ router.get('/:id/offers', (req, res) => {
   res.json(product.offers);
 });
 
-router.post('/:id/reject', (req, res) => {
-  const { reason } = req.body;
-  const product = dao.rejectProduct(req.params.id, reason);
-  if (!product) return res.status(400).json({ message: "Proizvod nije u statusu Obrada" });
-  res.json(product);
-});
-
-router.post('/:id/cancel', (req, res) => {
-  const { username } = req.body;
-  const product = dao.cancelPurchase(req.params.id, username);
-  if (!product) return res.status(400).json({ message: "Ne možete otkazati kupovinu" });
-  res.json(product);
-});
 
 router.post('/:id/auction', (req, res) => {
   const { buyerId, price } = req.body;
