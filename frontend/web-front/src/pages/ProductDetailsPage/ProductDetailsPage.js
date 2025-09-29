@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./ProductDetailsPage.css";
@@ -10,19 +10,11 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { role: "GUEST" };
 
-  // funkcija za učitavanje proizvoda
-  const loadProduct = useCallback(async () => {
-    try {
-      const res = await axios.get(`http://localhost:3000/products/${id}`);
-      setProduct(res.data);
-    } catch {
-      alert("Greška pri učitavanju proizvoda");
-    }
-  }, [id]);
-
   useEffect(() => {
-    loadProduct();
-  }, [loadProduct]);
+    axios.get(`http://localhost:3000/products/${id}`)
+      .then(res => setProduct(res.data))
+      .catch(() => alert("Greška pri učitavanju proizvoda"));
+  }, [id]);
 
   const handleDelete = () => {
     axios.delete(`http://localhost:3000/products/${id}`)
@@ -34,32 +26,20 @@ export default function ProductDetailsPage() {
   };
 
   const handleBuy = async () => {
-    if (!currentUser || currentUser.role !== "KUPAC") {
-      return alert("Samo kupac može da kupi proizvod");
-    }
+    if (!currentUser || currentUser.role !== "KUPAC") return alert("Samo kupac može da kupi proizvod");
 
     try {
       if (product.saleType === "FIKSNA") {
-        await axios.post(`http://localhost:3000/products/${product.id}/buy`, { userId: currentUser.id });
+        await axios.post(`http://localhost:3000/products/${product.id}/buy`, { username: currentUser.username });
         alert("Kupovina uspešna!");
       } else if (product.saleType === "AUKCIJA") {
-        const currentHighest = product.currentHighestOffer || product.price;
-
-        if (!offer || Number(offer) <= currentHighest) {
-          return alert("Ponuda mora biti veća od trenutne najviše ponude");
-        }
-
-        await axios.post(`http://localhost:3000/products/${product.id}/auction`, {
-          buyerId: currentUser.id,
-          price: Number(offer)
-        });
-
+        if (!offer || Number(offer) <= product.price) return alert("Ponuda mora biti veća od trenutne cene");
+        await axios.post(`http://localhost:3000/products/${product.id}/auction`, { username: currentUser.username, offerPrice: Number(offer) });
         alert("Ponuda uspešno poslata!");
         setOffer("");
-
-        // odmah osveži proizvod da prikaže novu ponudu
-        await loadProduct();
       }
+      const res = await axios.get(`http://localhost:3000/products/${product.id}`);
+      setProduct(res.data);
     } catch (err) {
       alert(err.response?.data?.message || "Greška pri kupovini");
     }
@@ -75,9 +55,6 @@ export default function ProductDetailsPage() {
       <p><strong>Cena:</strong> {product.price}</p>
       <p><strong>Tip prodaje:</strong> {product.saleType}</p>
       <p><strong>Datum objavljivanja:</strong> {product.createdAt}</p>
-      {product.saleType === "AUKCIJA" && (
-        <p><strong>Trenutna najviša ponuda:</strong> {product.currentHighestOffer || product.price}</p>
-      )}
 
       <div className="button-group">
         {currentUser?.role === "PRODAVAC" && (

@@ -23,14 +23,14 @@ export default function OffersContainer({ products }) {
   return (
     <div className="offers-container">
       {products.map((p) => (
-        <div key={p.id} className="offer-card">
-          <div className="offer-details">
-            <h3 className="offer-name">{p.name}</h3>
-            <p className="offer-price">{p.price} RSD</p>
+        <div key={p.id} className="auction-card">
+          <div className="auction-details">
+            <h3 className="auction-name">{p.name}</h3>
+            <p className="auction-price">{p.price} RSD</p>
           </div>
-          <div className="offer-actions">
+          <div className="auction-actions">
             <button
-              className="details"
+              className="end-auction-btn"
               onClick={() => handleEndAuction(p.id)} 
             >
               Kraj aukcije

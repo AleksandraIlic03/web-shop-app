@@ -87,7 +87,7 @@ export default function PendingOrdersPage() {
 
             {currentUser && currentUser.role === "PRODAVAC" && (
                 <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-                  Porudžbine na obradi
+                 Requests
                 </button>
               )}
         </div>
@@ -109,7 +109,7 @@ export default function PendingOrdersPage() {
       </header>
 
             <div id="products">
-        <h3>Porudžbine na obradi</h3>
+        <h3>Requests</h3>
         <ProductContainer
             products={products}
             onApprove={handleApprove}

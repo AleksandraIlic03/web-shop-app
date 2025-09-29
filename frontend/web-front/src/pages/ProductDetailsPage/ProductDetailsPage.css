@@ -1,6 +1,6 @@
 #product-details-page {
   max-width: 600px;
-  margin: 100px auto 20px auto; /* 100px odozgo, automatski sa strane */
+  margin: 100px auto 20px auto; 
   padding: 20px;
   border: 1px solid #ccc; 
   border-radius: 12px; 
@@ -88,7 +88,7 @@
   padding: 12px 24px;
   font-size: 1.1rem;
   font-weight: bold;
-  background-color: #659bb9; /* plava boja za isticanje kupovine */
+  background-color: #659bb9; 
   color: white;
   border: none;
   border-radius: 8px;

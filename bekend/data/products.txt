@@ -1,1 +1,4 @@
-1;aukcija1;aukcija1;aukcija1;170;AUKCIJA;3;29/09/2025;4|5|6;Na prodaju;;;false;;false
+1;aukcija1;aukcija1;aukcija1;170;AUKCIJA;3;29/09/2025;4|5|6;Na prodaju;;;;true;false
+2;majca;opis;kateg;180;AUKCIJA;3;9/29/2025;7;Obrada;1;1;false;;false
+3;majca;opis;kateg;150;AUKCIJA;3;9/29/2025;8;Na prodaju;;1;true;;false
+4;Telefon;Samsung;Uredjaj;65700;AUKCIJA;3;9/29/2025;9;Na prodaju;;1;true;;false

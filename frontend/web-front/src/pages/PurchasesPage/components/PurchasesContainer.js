@@ -1,10 +1,10 @@
 // src/pages/purchases/components/PurchasesContainer.js
 import "./PurchasesContainer.css";
-import { useNavigate } from "react-router-dom";
+
 import axios from "axios";
 
 export default function PurchasesContainer({ products }) {
-  const navigate = useNavigate();
+ 
 
   if (!products || products.length === 0) {
     return <div>Nema kupovina u obradi.</div>;

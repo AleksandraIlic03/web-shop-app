@@ -75,7 +75,7 @@ export default function OffersPage() {
 
             {currentUser && currentUser.role === "PRODAVAC" && (
                 <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-                  Porudžbine na obradi
+                  Requests
                 </button>
               )}
         </div>
