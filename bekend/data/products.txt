@@ -1,1 +1,0 @@
-1;aukcija1;aukcija1;aukcija1;170;AUKCIJA;3;29/09/2025;4|5|6;Na prodaju;;;false;;false

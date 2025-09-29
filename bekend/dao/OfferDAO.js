@@ -30,12 +30,12 @@ class OfferDAO {
   }
 
   addOffer(buyerId, price) {
-    const maxId = Math.max(...Object.keys(this.offers).map(x => parseInt(x)), 0);
+    const maxId = Object.keys(this.offers).length === 0 ? 0
+      : Math.max(...Object.keys(this.offers).map(x => parseInt(x)));
     const id = (maxId + 1).toString();
-
-    const offer = new Offer(id, price, buyerId);
+    const offer = new Offer(id, buyerId, price);
     this.offers[id] = offer;
-    this.saveOffers();
+    this.saveOffers(); 
     return offer;
   }
 
