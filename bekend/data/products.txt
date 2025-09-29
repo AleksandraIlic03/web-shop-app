@@ -1,7 +1,1 @@
-1;Kamera;Opis;Uredjaj;15000;FIKSNA;3;9/29/2025;;Prodato;;;true;;false
-2;Majca;Bela;Odeca;100;FIKSNA;3;9/29/2025;;Na prodaju;;;true;;false
-3;Farmerice;Sive;Odeca;1500;FIKSNA;3;9/29/2025;;Odbijeno;1;;true;ne moze;false
-4;Telefon;Samsung;Uredjaj;65000;FIKSNA;3;9/29/2025;;Obrada;1;;true;;false
-5;a;a;a;12;FIKSNA;3;9/29/2025;;Na prodaju;;;true;;false
-6;b;b;b;120;FIKSNA;3;9/29/2025;;Na prodaju;;;true;;false
-7;b;b;b;50;FIKSNA;3;9/29/2025;;Na prodaju;;;true;;false
+1;aukcija1;aukcija1;aukcija1;170;AUKCIJA;3;29/09/2025;4|5|6;Na prodaju;;;false;;false

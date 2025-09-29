@@ -114,6 +114,20 @@ router.post('/:id/auction', (req, res) => {
 });
 
 
+router.post("/:id/cancelPurchase", (req, res) => {
+  const { id } = req.params;
 
+  try {
+    const product = dao.cancelPurchase(id);
+
+    if (!product) {
+      return res.status(404).json({ message: "Proizvod nije pronađen." });
+    }
+
+    return res.json(product);
+  } catch (err) {
+    return res.status(400).json({ message: err.message });
+  }
+});
 
 module.exports = router;

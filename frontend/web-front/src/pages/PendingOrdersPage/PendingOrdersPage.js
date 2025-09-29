@@ -70,14 +70,42 @@ export default function PendingOrdersPage() {
     <div id="pending-orders-page">
       <header className="products-header">
         <div className="header-left">
-          <span className="logo-text">WebShop</span>
-            <button className="nav-button home-button" onClick={() => navigate("/products")}>
-                Lista proizvoda
+          <span className="logo-text">WebShop</span> 
+          
+          <button className="nav-button home-button" onClick={() => navigate("/products")}>
+            Home
+          </button>
+
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button
+              className="nav-button offers-button"
+              onClick={() => navigate("/offers")}
+            >
+              Offers
             </button>
+          )}
+
+            {currentUser && currentUser.role === "PRODAVAC" && (
+                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
+                  Porudžbine na obradi
+                </button>
+              )}
         </div>
+
         <div className="header-right">
-          {currentUser && <UserDropdown username={currentUser.username} handleLogout={handleLogout} />}
-        </div>
+          {currentUser && currentUser.role === "KUPAC" && ( 
+          <button
+          className="nav-button cart-button" 
+          onClick={() => navigate("/purchases")}
+          >
+              🛒
+          </button>
+          )}
+
+  {currentUser && (
+   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+   )}
+</div>
       </header>
 
             <div id="products">

@@ -40,8 +40,18 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
-    dispatch({ type: productActions.SET, payload: productsList });
-  }, [productsList]);
+    if (!productsList) return;
+  
+    let filtered = productsList.filter(p => p.status !== "Obrada");
+  
+    if (currentUser && currentUser.role === "PRODAVAC") {
+      filtered = filtered.filter(p => p.sellerId === currentUser.id);
+    }
+  
+    dispatch({ type: productActions.SET, payload: filtered });
+  }, [productsList, currentUser, dispatch]);
+  
+  
 
   const handleLogout = () => {
     localStorage.removeItem("currentUser");
@@ -56,7 +66,7 @@ export default function ProductsPage() {
         <div className="header-left">
           <span className="logo-text">WebShop</span> 
           
-          <button className="nav-button home-button" onClick={() => navigate("/")}>
+          <button className="nav-button home-button" onClick={() => navigate("/products")}>
             Home
           </button>
 
@@ -77,16 +87,22 @@ export default function ProductsPage() {
         </div>
 
         <div className="header-right">
-          {currentUser && (
-            <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+          {currentUser && currentUser.role === "KUPAC" && ( 
+          <button
+          className="nav-button cart-button" 
+          onClick={() => navigate("/purchases")}
+          >
+              🛒
+          </button>
           )}
-          
-          <span className="cart-icon">🛒</span> 
-        </div>
+
+  {currentUser && (
+   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+   )}
+</div>
       </header>
 
       <div id="products">
-        {/* ISPRAVKA: Uklonjen je suvišni div koji je uzrokovao horizontalni skrol */}
         
         <h3>Lista proizvoda</h3>
         <ProductContainer products={products} />

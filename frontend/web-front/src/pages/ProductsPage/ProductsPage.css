@@ -1,81 +1,173 @@
-
-
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  /* Već je postavljeno, ali se potvrđuje da je globalni skrol uklonjen */
   overflow-x: hidden; 
-  overflow-y: auto; 
+  overflow-y: auto;
 }
-
 
 #web-shop {
   width: 100%;
-  max-width: 1500px;
+  max-width: 600px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
- 
+  box-sizing: border-box;
 }
 
 #products {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Auto-fit za fleksibilnost */
-  gap: 20px;
+  display: flex;
+  flex-wrap: wrap; 
+  gap: 1rem;
   justify-content: center;
-  margin-top: 100px; /* zbog fiksnog headera */
-  padding: 0 10px;
+  box-sizing: border-box;
+  margin-top: 70px; 
 }
-
-
-
 
 .products-header {
-    position: fixed; 
-    top: 0;
-    left: 0;
-    width: 100%; /* Ispravka: 100% umesto 100vw */
-    background-color: #48252F; 
-    color: white; 
-    font-size: 1.5rem;
-    font-weight: bold;
-    padding: 15px 50px; 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); 
-    z-index: 1000; 
+  position: fixed; 
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #48252F; 
+  color: white; 
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 15px 20px; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); 
+  z-index: 1000; 
+  box-sizing: border-box;
 }
-/* ... OSTALI STILOVI (header-left, nav-button, user-dropdown, add-button) OSTANI ISTI ... */
+
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px; 
+}
+
+.logo-text {
+  font-family: 'Times New Roman', serif; 
+  font-size: 2.2rem;
+  font-style: italic;
+  font-weight: bold; 
+  color: white; 
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px; 
+}
+
+.nav-button {
+  background: none;
+  border: none;
+  color: white; 
+  font-size: 1rem;
+  font-weight: bold; 
+  cursor: pointer;
+  padding: 9px 12px;
+  transition: color 0.2s ease;
+}
+
+.nav-button:hover {
+  color: #d0d0d0; 
+}
+
+.cart-icon-button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: white;
+  cursor: pointer;
+  padding: 0; 
+}
+
+.cart-icon-button:hover {
+  color: #d0d0d0;
+}
+
+.cart-icon {
+  font-size: 1.5rem; 
+  margin-left: 10px;
+}
+
+.user-dropdown {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: white; 
+  padding: 8px 10px 10px 5px; 
+  font-weight: normal; 
+}
+
+.user-name {
+  font-weight: normal; 
+  color: white; 
+  font-size: 1rem;
+}
+
+.dropdown-arrow {
+  font-size: 0.7rem;
+  font-weight: normal; 
+  color: white;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%; 
+  right: 0; 
+  background-color: white; 
+  min-width: 120px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.4); 
+  z-index: 1001; 
+  border-radius: 4px;
+  padding: 5px 0;
+}
+
+.logout-button-dropdown {
+  width: 100%;
+  padding: 10px 15px;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #48252F; 
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s ease;
+}
+
+.logout-button-dropdown:hover {
+  background-color: #f0f0f0;
+}
 
 .add-button {
   position: fixed; 
-  bottom: 30px;
-  right: 30px; 
+  bottom: 50px;
+  right: 50px;
   padding: 1rem 1.5rem; 
   font-size: 1rem;
-  border-radius: 50px; /* Moderniji stil */
+  border-radius: 8px;
   background-color: #48252F;
   color: #fff;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease;
   border: none; 
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  z-index: 900;
 }
 
 .add-button:hover {
-  background-color: #613442;
-  transform: translateY(-2px);
-}
-
-@media(max-width:768px){
-  #products {
-    grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
-    gap:16px;
-    padding:0 8px;
-  }
+  background-color: #09382b;
 }

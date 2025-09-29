@@ -8,6 +8,8 @@ import ProductEditPage from "./pages/ProductEditPage/ProductEditPage";
 import LoginPage from "./pages/LoginPage/LoginPage";
 import OffersPage from "./pages/OffersPage/OffersPage";
 import PendingOrdersPage from "./pages/PendingOrdersPage/PendingOrdersPage"; 
+import PurchasesPage from "./pages/PurchasesPage/PurchasesPage";
+
 import "./App.css";
 
 function App() {
@@ -25,6 +27,8 @@ function App() {
           <Route path="/edit/:id" element={<ProductEditPage />} />
           <Route path="/login" element={<LoginPage />} />
            <Route path="/orders" element={<PendingOrdersPage />} />
+           <Route path="/purchases" element={<PurchasesPage />} />
+
         </Routes>
       </HashRouter>
     </div>

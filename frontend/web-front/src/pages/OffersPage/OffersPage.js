@@ -41,7 +41,7 @@ export default function OffersPage() {
   useEffect(() => {
     if (productsList && productsList.length > 0) {
       const auctionProducts = productsList.filter(
-        (p) => p.saleType === "AUKCIJA" && p.offers && p.offers.length > 0
+        (p) => p.saleType === "AUKCIJA" && p.offers && p.offers.length > 0 && p.isAuctionActive === true
       );
       dispatch({ type: productActions.SET, payload: auctionProducts });
     }
@@ -58,26 +58,42 @@ export default function OffersPage() {
     <div id="offers-page">
       <header className="products-header">
         <div className="header-left">
-          <span className="logo-text">WebShop</span>
+          <span className="logo-text">WebShop</span> 
+          
+          <button className="nav-button home-button" onClick={() => navigate("/products")}>
+            Home
+          </button>
 
-                <button
-                  className="nav-button home-button"
-                  onClick={() => navigate("/products")}>
-                  Lista proizvoda
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button
+              className="nav-button offers-button"
+              onClick={() => navigate("/offers")}
+            >
+              Offers
+            </button>
+          )}
+
+            {currentUser && currentUser.role === "PRODAVAC" && (
+                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
+                  Porudžbine na obradi
                 </button>
-
-
+              )}
         </div>
 
         <div className="header-right">
-          {currentUser && (
-            <UserDropdown
-              username={currentUser.username}
-              handleLogout={handleLogout}
-            />
+          {currentUser && currentUser.role === "KUPAC" && ( 
+          <button
+          className="nav-button cart-button" 
+          onClick={() => navigate("/purchases")}
+          >
+              🛒
+          </button>
           )}
-          <span className="cart-icon">🛒</span>
-        </div>
+
+  {currentUser && (
+   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+   )}
+</div>
       </header>
 
       <div id="products">

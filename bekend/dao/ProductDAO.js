@@ -36,7 +36,7 @@ class ProductDAO {
       const product = new Product(
         id, name, description, category, Number(price), saleType, sellerId,
         createdAt, offerIds, status, buyerId,  isAuctionActive === 'true',
-        rejectionReason, deleted === 'true'
+        rejectionReason, deleted === 'false'
       );
 
       product.currentBidder = currentBidder || null;
@@ -107,11 +107,9 @@ class ProductDAO {
   }
 
   findAll() {
-    return Object.values(this.products).filter(p => p.status !== "Obrada");
+    return Object.values(this.products);
   }
   
-  
-
   findProduct(id) {
     return this.products[id] || null;
   }
@@ -187,6 +185,7 @@ class ProductDAO {
     const product = this.findProduct(id);
     if (!product || product.status !== "Obrada") return null;
     product.status = "Prodato";
+    product.deleted = true;
     this.saveProducts();
     return product;
   }
@@ -196,8 +195,33 @@ class ProductDAO {
     if (!product || product.status !== "Obrada") return null;
     product.status = "Odbijeno";
     product.rejectionReason = reason;
-    this.saveProducts();
-    return product;
+
+    const oldBuyerId = product.buyerId;
+
+    product.buyerId = null;
+    product.currentBidder = null;
+
+    this.updateProduct(product.id, product);
+
+    const userDAO = new UserDAO();
+
+    const seller = userDAO.users[product.sellerId];
+    if (seller) {
+      if (!seller.products) seller.products = [];
+      if (!seller.products.includes(product.id)) {
+        seller.products.push(product.id);
+      }
+      userDAO.updateUser(seller.id, seller);
+    }
+
+    const buyer = userDAO.users[oldBuyerId];
+    if (buyer && buyer.products) {
+      buyer.products = buyer.products.filter(pid => pid !== product.id);
+      userDAO.updateUser(buyer.id, buyer);
+    }
+
+      this.saveProducts();
+      return product;
   }
 
   cancelPurchase(id, userId) {
@@ -225,6 +249,7 @@ class ProductDAO {
     product.isAuctionActive = false;
     product.status = "Obrada"; 
     product.buyerId = product.currentBidder;
+    
 
     this.saveProducts();
 
@@ -248,7 +273,42 @@ class ProductDAO {
   return product;
 }
 
+cancelPurchase(id) {
+  const product = this.findProduct(id);
 
+  if (!product) return null;
+
+  if (product.status !== "Obrada") {
+    throw new Error("Proizvod nije u statusu 'Obrada'.");
+  }
+
+  const oldBuyerId = product.buyerId;
+
+  product.status = "Na prodaju";
+  product.buyerId = null;
+  product.currentBidder = null;
+
+  this.updateProduct(product.id, product);
+
+  const userDAO = new UserDAO();
+
+  const seller = userDAO.users[product.sellerId];
+  if (seller) {
+    if (!seller.products) seller.products = [];
+    if (!seller.products.includes(product.id)) {
+      seller.products.push(product.id);
+    }
+    userDAO.updateUser(seller.id, seller);
+  }
+
+  const buyer = userDAO.users[oldBuyerId];
+  if (buyer && buyer.products) {
+    buyer.products = buyer.products.filter(pid => pid !== product.id);
+    userDAO.updateUser(buyer.id, buyer);
+  }
+
+  return product;
+}
   
   
 
