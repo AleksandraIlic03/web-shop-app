@@ -12,6 +12,7 @@ router.get('/requests', (req, res) => {
   res.json(dao.findAllByStatus("Obrada"));
 });
 
+
 // Odobri zahtev
 router.post('/:id/approve', (req, res) => {
   const product = dao.approveProduct(req.params.id);
@@ -92,12 +93,27 @@ router.get('/:id/offers', (req, res) => {
 });
 
 
+router.post('/:id/endAuction', (req, res) => {
+  const { id } = req.params;
+  try {
+    const product = dao.endAuction(id);
+    if (!product) {
+      return res.status(404).json({ message: "Proizvod nije pronađen ili aukcija nije aktivna" });
+    }
+    res.json({ message: "Aukcija završena", product });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
 router.post('/:id/auction', (req, res) => {
   const { buyerId, price } = req.body;
   const product = dao.bidProduct(req.params.id, buyerId, Number(price));
   if (!product) return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
   res.json(product);
 });
+
+
 
 
 module.exports = router;

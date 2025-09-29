@@ -35,7 +35,7 @@ class ProductDAO {
 
       const product = new Product(
         id, name, description, category, Number(price), saleType, sellerId,
-        createdAt, offerIds, status, buyerId, isAuctionActive === 'true',
+        createdAt, offerIds, status, buyerId,  isAuctionActive === 'true',
         rejectionReason, deleted === 'true'
       );
 
@@ -90,7 +90,8 @@ class ProductDAO {
     p.sellerId = product.sellerId;
     p.buyerId = product.buyerId;
     p.isAuctionActive = product.isAuctionActive;
-    p.offers = product.offers
+    p.offers = product.offers;
+    p.currentBidder = product.currentBidder;
 
     this.saveProducts();
 
@@ -182,17 +183,6 @@ class ProductDAO {
     return product.offers.map(id => this.offerDAO.getOffer(id)).filter(o => o);
   }
 
-  
-  endAuction(productId) {
-    const product = this.findProduct(productId);
-    if (!product || !product.isAuctionActive) return null;
-  
-    product.endAuction();
-    this.saveProducts();
-    return product;
-  }
-  
-
   approveProduct(id) {
     const product = this.findProduct(id);
     if (!product || product.status !== "Obrada") return null;
@@ -224,6 +214,43 @@ class ProductDAO {
   findAllByStatus(status) {
     return Object.values(this.products).filter(p => p.status === status);
   }
+
+ 
+  endAuction(id) {
+    const product = this.findProduct(id);
+    if (!product) {
+      throw new Error("Proizvod nije pronađen");
+    }
+
+    product.isAuctionActive = false;
+    product.status = "Obrada"; 
+    product.buyerId = product.currentBidder;
+
+    this.saveProducts();
+
+    const userDAO = new UserDAO();
+
+    const seller = userDAO.users[product.sellerId];
+    if (seller && seller.products) {
+      seller.products = seller.products.filter(pid => pid !== product.id);
+      userDAO.updateUser(seller.id, seller);
+    }
+
+    const buyer = userDAO.users[product.buyerId];
+    if (buyer) {
+      if (!buyer.products) buyer.products = [];
+      if (!buyer.products.includes(product.id)) {
+        buyer.products.push(product.id);
+      }
+      userDAO.updateUser(buyer.id, buyer);
+    }
+
+  return product;
+}
+
+
+  
+  
 
   
 }

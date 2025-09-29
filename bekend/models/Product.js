@@ -13,6 +13,7 @@ class Product {
     offers = [],
     status = "Na prodaju",
     buyerId = null,
+    currentBidder,
     isAuctionActive = true,
     rejectionReason = null,
     deleted = false
@@ -35,7 +36,7 @@ class Product {
     this.buyerId = buyerId;
     this.offers = offers; 
     this.currentHighestOffer = offers.length > 0 ? Math.max(...offers.map(o => o.price)) : 0;
-    this.currentBidder = offers.length > 0 ? offers[offers.length - 1].buyerId : null;
+    this.currentBidder = currentBidder;
     this.isAuctionActive = isAuctionActive;
     this.rejectionReason = rejectionReason;
     this.deleted = deleted;

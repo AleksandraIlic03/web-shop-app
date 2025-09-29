@@ -57,6 +57,15 @@ export default function ProductsPage() {
           <button className="nav-button home-button" onClick={() => navigate("/")}>
             Home
           </button>
+
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button
+              className="nav-button offers-button"
+              onClick={() => navigate("/offers")}
+            >
+              Offers
+            </button>
+          )}
           
         </div>
 
