@@ -1,2 +1,5 @@
-1;proba1;proba1;Elektronika;2011;FIKSNA;3;29/09/2025;;Na prodaju;;;;;
-2;proba2;proba2;proba2;20000;FIKSNA;3;29/09/2025;;Obrada;1;;;;
+1;proba1;proba1;Elektronika;2011;FIKSNA;3;29/09/2025;;Na prodaju;;;false;;false
+2;proba2;proba2;proba2;20000;FIKSNA;3;29/09/2025;;Obrada;1;;false;;false
+3;proba3;proba3;proba3;35000;FIKSNA;3;29/09/2025;;Na prodaju;;;false;;false
+4;proba4;proba4;proba4;40000;FIKSNA;3;29/09/2025;;Obrada;1;;false;;false
+5;aukcija1;aukcija1;aukcija1;4501;AUKCIJA;3;29/09/2025;1|2;Na prodaju;;1;true;;false

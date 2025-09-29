@@ -1,3 +1,5 @@
+const Offer = require('./Offer');
+
 class Product {
   constructor(
     id,
@@ -10,15 +12,15 @@ class Product {
     createdAt,
     offers = [],
     status = "Na prodaju",
-    buyerId,
-    auctionEndDate = null,
+    buyerId = null,
+    isAuctionActive = true,
     rejectionReason = null,
-    deleted
+    deleted = false
   ) {
-    if (!name || !name.trim()) throw new Error("Naziv je obavezan");
-    if (!description || !description.trim()) throw new Error("Opis je obavezan");
-    if (!category || !category.trim()) throw new Error("Kategorija je obavezna");
-    if (isNaN(Number(price)) || Number(price) <= 0) throw new Error("Cena mora biti veća od 0");
+    if (!name?.trim()) throw new Error("Naziv je obavezan");
+    if (!description?.trim()) throw new Error("Opis je obavezan");
+    if (!category?.trim()) throw new Error("Kategorija je obavezna");
+    if (isNaN(price) || price <= 0) throw new Error("Cena mora biti veća od 0");
     if (!["FIKSNA", "AUKCIJA"].includes(saleType)) throw new Error("Tip prodaje je obavezan");
 
     this.id = id;
@@ -27,16 +29,29 @@ class Product {
     this.category = category;
     this.price = price;
     this.saleType = saleType;
-    this.offers = offers;
-    this.currentHighestOffer = offers.length > 0 ? Math.max(...offers.map(o => o.price)) : 0;
+    this.sellerId = sellerId;
     this.createdAt = createdAt || new Date().toLocaleDateString();
     this.status = status;
-    this.sellerId = sellerId;
     this.buyerId = buyerId;
-    this.currentBidder = null; 
-    this.auctionEndDate = auctionEndDate;
+    this.offers = offers; 
+    this.currentHighestOffer = offers.length > 0 ? Math.max(...offers.map(o => o.price)) : 0;
+    this.currentBidder = offers.length > 0 ? offers[offers.length - 1].buyerId : null;
+    this.isAuctionActive = isAuctionActive;
     this.rejectionReason = rejectionReason;
-    this.deleted = deleted; 
+    this.deleted = deleted;
+  }
+
+  addOffer(offer) {
+    if (!(offer instanceof Offer)) throw new Error("Nevalidna ponuda");
+    if (this.saleType !== "AUKCIJA") throw new Error("Proizvod nije na aukciji");
+    if (!this.isAuctionActive) throw new Error("Aukcija nije aktivna");
+
+    if (offer.price <= this.currentHighestOffer) throw new Error("Ponuda mora biti veća od trenutne najviše ponude");
+
+    this.offers.push(offer);
+    this.currentHighestOffer = offer.price;
+    this.currentBidder = offer.buyerId;
   }
 }
+
 module.exports = Product;

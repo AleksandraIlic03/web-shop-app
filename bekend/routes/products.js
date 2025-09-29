@@ -50,17 +50,11 @@ router.post('/:id/buy', (req, res) => {
   res.json(product);
 });
 
-router.post('/:id/auction', (req, res) => {
-  const { username, offerPrice } = req.body;
-  const product = dao.bidProduct(req.params.id, username, Number(offerPrice));
-  if (!product) return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
-  res.json(product);
-});
-
-router.post('/:id/approve', (req, res) => {
-  const product = dao.approveProduct(req.params.id);
-  if (!product) return res.status(400).json({ message: "Proizvod nije u statusu Obrada" });
-  res.json(product);
+// Dohvati sve ponude
+router.get('/:id/offers', (req, res) => {
+  const product = dao.findProduct(req.params.id);
+  if (!product) return res.status(404).json([]);
+  res.json(product.offers);
 });
 
 router.post('/:id/reject', (req, res) => {
@@ -76,5 +70,13 @@ router.post('/:id/cancel', (req, res) => {
   if (!product) return res.status(400).json({ message: "Ne možete otkazati kupovinu" });
   res.json(product);
 });
+
+router.post('/:id/auction', (req, res) => {
+  const { buyerId, price } = req.body;
+  const product = dao.bidProduct(req.params.id, buyerId, Number(price));
+  if (!product) return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
+  res.json(product);
+});
+
 
 module.exports = router;

@@ -1,0 +1,51 @@
+const fs = require('fs');
+const path = require('path');
+const Offer = require('../models/Offer');
+
+class OfferDAO {
+  constructor() {
+    this.filePath = path.join(__dirname, '../data/offers.txt');
+    this.offers = {};
+    this.loadOffers();
+  }
+
+  loadOffers() {
+    if (!fs.existsSync(this.filePath)) return;
+    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+
+      const [id, buyerId, price] = line.split(';');
+      this.offers[id] = new Offer(id, Number(price), buyerId);
+    }
+  }
+
+  saveOffers() {
+    const lines = Object.values(this.offers).map(o =>
+      [o.id, o.buyerId, o.price].join(';')
+    );
+    fs.writeFileSync(this.filePath, lines.join('\n'));
+  }
+
+  addOffer(buyerId, price) {
+    const maxId = Math.max(...Object.keys(this.offers).map(x => parseInt(x)), 0);
+    const id = (maxId + 1).toString();
+
+    const offer = new Offer(id, price, buyerId);
+    this.offers[id] = offer;
+    this.saveOffers();
+    return offer;
+  }
+
+  getOffer(id) {
+    return this.offers[id] || null;
+  }
+
+  getAllOffers() {
+    return Object.values(this.offers);
+  }
+}
+
+module.exports = OfferDAO;

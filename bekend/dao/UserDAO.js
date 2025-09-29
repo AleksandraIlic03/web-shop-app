@@ -46,7 +46,6 @@ class UserDAO {
     return user;
   }
 
-  
 
 }
 

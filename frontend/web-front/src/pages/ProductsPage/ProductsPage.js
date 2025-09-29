@@ -1,13 +1,34 @@
-import React, { useEffect, useReducer } from "react";
+import React, { useEffect, useReducer, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductContainer from "./components/ProductContainer";
 import { productActions, productsReducer } from "./productsReducer";
 import { useProductsList } from "../../hooks/useProductsList";
 import "./ProductsPage.css";
 
+const UserDropdown = ({ username, handleLogout }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="user-dropdown">
+      <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
+        <span className="user-name">{username}</span>
+        <span className="dropdown-arrow">{isOpen ? '∧' : '∨'}</span>
+      </div>
+      {/* Meni koji se prikazuje na klik */}
+      {isOpen && (
+        <div className="dropdown-menu">
+          <button className="logout-button-dropdown" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default function ProductsPage() {
   const [products, dispatch] = useReducer(productsReducer, []);
-  const [currentUser, setCurrentUser] = React.useState(null);
+  const [currentUser, setCurrentUser] = useState(null); 
   const navigate = useNavigate();
   const productsList = useProductsList();
 
@@ -22,7 +43,7 @@ export default function ProductsPage() {
 
   const handleLogout = () => {
     localStorage.removeItem("currentUser");
-    localStorage.removeItem("authToken"); 
+    localStorage.removeItem("authToken");
     setCurrentUser(null);
     navigate("/", { replace: true });
   };
@@ -30,19 +51,25 @@ export default function ProductsPage() {
   return (
     <div id="web-shop">
       <header className="products-header">
-        WebShop
-        <div className="header-buttons">
-          <button className="home-button" onClick={() => navigate("/")}>
+        <div className="header-left">
+          <span className="logo-text">WebShop</span> 
+          
+          <button className="nav-button home-button" onClick={() => navigate("/")}>
             Home
           </button>
-          {currentUser && (
-            <>
-              <button className="logout-button" onClick={handleLogout}>
-                Logout
-              </button>
-              <span className="user-name">{currentUser.username} </span>
-            </>
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button className="nav-button offers-button" onClick={() => navigate("/offers")}>
+              Offers
+            </button>
           )}
+        </div>
+
+        <div className="header-right">
+          {currentUser && (
+            <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+          )}
+          
+          <span className="cart-icon">🛒</span> 
         </div>
       </header>
 
@@ -54,9 +81,9 @@ export default function ProductsPage() {
       </div>
 
       {currentUser && currentUser.role === "PRODAVAC" && (
-      <button className="add-button" onClick={() => navigate("/create")}>
-        Dodaj proizvod
-      </button>
+        <button className="add-button" onClick={() => navigate("/create")}>
+          Dodaj proizvod
+        </button>
       )}
     </div>
   );
