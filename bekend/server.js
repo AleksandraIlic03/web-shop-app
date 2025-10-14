@@ -3,12 +3,56 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const productsRouter = require('./routes/products');
 const userRouter = require('./routes/user'); 
+const multer = require('multer');
+const path = require('path');
+
 
 const app = express();
 const PORT = 3000;
 
 app.use(cors());
 app.use(bodyParser.json());
+app.use(express.json());
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+      cb(null, 'data/imagesOfProducts/')
+    },
+    filename: function (req, file, cb) {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      cb(null, 'product-' + uniqueSuffix + path.extname(file.originalname));
+    }
+  });
+  
+  const upload = multer({ 
+    storage: storage,
+    limits: { fileSize: 5 * 1024 * 1024 }, 
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = /jpeg|jpg|png|gif|webp/;
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      const mimetype = allowedTypes.test(file.mimetype);
+      
+      if (mimetype && extname) {
+        return cb(null, true);
+      } else {
+        cb(new Error('Samo slike su dozvoljene!'));
+      }
+    }
+  });
+  
+  app.use('/data/imagesOfProducts', express.static('data/imagesOfProducts'));
+  
+  app.post('/api/upload-image', upload.single('image'), (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'Slika nije uploadovana' });
+      }
+      const imagePath = `/data/imagesOfProducts/${req.file.filename}`;
+      res.json({ success: true, image: imagePath });
+    } catch (error) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
 
 app.use('/products', productsRouter);
 app.use('/user', userRouter); 

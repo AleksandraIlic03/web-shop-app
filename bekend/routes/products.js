@@ -48,18 +48,29 @@ router.post('/:id/reject', (req, res) => {
     res.json(product || {});
   });
 
-router.post('/', (req, res) => {
-  const p = new Product(
-    null,
-    req.body.name,
-    req.body.description,
-    req.body.category,
-    req.body.price,
-    req.body.saleType,
-    req.body.sellerId
-  );
-  res.json(dao.save(p));
-});
+  router.post('/', (req, res) => {
+    try {
+      console.log("Received product data:", req.body); // Debug log
+      
+      const p = new Product(
+        null,
+        req.body.name,
+        req.body.image || null, // ✅ Image polje
+        req.body.description,
+        req.body.category,
+        req.body.price,
+        req.body.saleType,
+        req.body.sellerId
+      );
+      
+      const savedProduct = dao.save(p);
+      console.log("Product saved:", savedProduct); // Debug log
+      res.json(savedProduct);
+    } catch (err) {
+      console.error("Error creating product:", err);
+      res.status(400).json({ message: err.message });
+    }
+  });
 
 router.put('/:id', (req, res) => {
   const p = new Product(

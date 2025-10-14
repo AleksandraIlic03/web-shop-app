@@ -4,6 +4,7 @@ class Product {
   constructor(
     id,
     name,
+    image,
     description,
     category,
     price,
@@ -26,6 +27,7 @@ class Product {
 
     this.id = id;
     this.name = name;
+    this.image = image || null;
     this.description = description;
     this.category = category;
     this.price = price;

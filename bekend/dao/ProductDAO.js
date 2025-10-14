@@ -3,9 +3,7 @@ const path = require('path');
 const Offer = require('../models/Offer');
 const Product = require('../models/Product');
 const UserDAO = require('./UserDAO');
-const { use } = require('../routes/products');
 const OfferDAO = require('./OfferDAO');
-
 
 class ProductDAO {
   constructor() {
@@ -24,7 +22,7 @@ class ProductDAO {
       if (!line) continue;
 
       const [
-        id, name, description, category, price, saleType, sellerId,
+        id, name, image, description, category, price, saleType, sellerId,
         createdAt, offersString, status, buyerId, currentBidder,
         isAuctionActive, rejectionReason, deleted
       ] = line.split(';');
@@ -37,7 +35,7 @@ class ProductDAO {
         .filter(o => o); 
 
       const product = new Product(
-        id, name, description, category, Number(price), saleType, sellerId,
+        id, name, image, description, category, Number(price), saleType, sellerId,
         createdAt, offers, status, buyerId, currentBidder,
         isAuctionActive === 'true', rejectionReason, deleted === 'true'
       );
@@ -52,7 +50,7 @@ class ProductDAO {
   saveProducts() {
     const lines = Object.values(this.products).map(p =>
       [
-        p.id, p.name, p.description, p.category, p.price, p.saleType,
+        p.id, p.name, p.image || "", p.description, p.category, p.price, p.saleType,
         p.sellerId, p.createdAt,
         (p.offers || []).map(o => (typeof o === 'string' ? o : o.id)).join('|'),
         p.status, p.buyerId || "", p.currentBidder || "", 
@@ -87,6 +85,7 @@ class ProductDAO {
 
     const p = this.products[id];
     p.name = product.name;
+    p.image = product.image || null;
     p.description = product.description;
     p.category = product.category;
     p.price = product.price;
