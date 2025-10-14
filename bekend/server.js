@@ -11,8 +11,11 @@ const app = express();
 const PORT = 3000;
 
 app.use(cors());
-app.use(bodyParser.json());
-app.use(express.json());
+
+// Povećaj limit za JSON zahteve
+app.use(bodyParser.json({ limit: '50mb' }));
+app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+app.use(express.json({ limit: '50mb' }));
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {

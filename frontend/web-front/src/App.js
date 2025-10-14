@@ -1,5 +1,4 @@
 import { HashRouter, Routes, Route } from "react-router-dom";
-
 import WelcomePage from "./pages/WelcomePage/WelcomePage";
 import ProductsPage from "./pages/ProductsPage/ProductsPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage/ProductDetailsPage"; 
@@ -9,7 +8,7 @@ import LoginPage from "./pages/LoginPage/LoginPage";
 import OffersPage from "./pages/OffersPage/OffersPage";
 import PendingOrdersPage from "./pages/PendingOrdersPage/PendingOrdersPage"; 
 import PurchasesPage from "./pages/PurchasesPage/PurchasesPage";
-
+import ProfileUpdatePage from "./pages/ProfileUpdatePage/ProfileUpdatePage";
 import "./App.css";
 
 function App() {
@@ -26,8 +25,9 @@ function App() {
           <Route path="/create" element={<ProductCreatePage />} /> 
           <Route path="/edit/:id" element={<ProductEditPage />} />
           <Route path="/login" element={<LoginPage />} />
-           <Route path="/orders" element={<PendingOrdersPage />} />
-           <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/orders" element={<PendingOrdersPage />} />
+          <Route path="/purchases" element={<PurchasesPage />} />
+          <Route path="/profile" element={<ProfileUpdatePage />} />
 
         </Routes>
       </HashRouter>

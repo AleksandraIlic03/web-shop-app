@@ -72,11 +72,17 @@ export default function PurchasesPage() {
             </button>
           )}
 
-            {currentUser && currentUser.role === "PRODAVAC" && (
-                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-                  Requests
-                </button>
-              )}
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
+              Requests
+            </button>
+          )}
+
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <button className="nav-button profile-button" onClick={() => navigate("/profile-update")}>
+              Profil
+            </button>
+          )}
         </div>
 
         <div className="header-right">
@@ -89,10 +95,10 @@ export default function PurchasesPage() {
           </button>
           )}
 
-  {currentUser && (
-   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
-   )}
-</div>
+          {currentUser && (
+            <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+          )}
+        </div>
       </header>
 
       <div id="products">

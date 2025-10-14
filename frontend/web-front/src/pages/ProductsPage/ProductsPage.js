@@ -6,18 +6,24 @@ import { productActions, productsReducer } from "./productsReducer.js";
 import { useProductsList } from "../../hooks/useProductsList";
 import "./ProductsPage.css";
 
-const UserDropdown = ({ username, handleLogout }) => {
+const UserDropdown = ({ username, handleLogout, navigateToProfile }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="user-dropdown">
       <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
         <span className="user-name">{username}</span>
-        <span className="dropdown-arrow">{isOpen ? "▲" : "▼"}</span>
+        <span className="dropdown-arrow">{isOpen ? '▲' : '▼'}</span>
       </div>
-
+    
       {isOpen && (
         <div className="dropdown-menu">
+          <button className="profile-button-dropdown" onClick={() => {
+            setIsOpen(false);
+            navigateToProfile();
+          }}>
+            Ažuriraj profil
+          </button>
           <button className="logout-button-dropdown" onClick={handleLogout}>
             Logout
           </button>
@@ -173,6 +179,10 @@ export default function ProductsPage() {
     setCurrentPage(pageNumber);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  
+  const navigateToProfile = () => {
+    navigate('/profile');
+  };
 
   return (
     <div id="web-shop">
@@ -251,8 +261,9 @@ export default function ProductsPage() {
 
           {currentUser && (
             <UserDropdown
-              username={currentUser.username}
-              handleLogout={handleLogout}
+              username={currentUser.username} 
+              handleLogout={handleLogout} 
+              navigateToProfile={navigateToProfile}
             />
           )}
         </div>
