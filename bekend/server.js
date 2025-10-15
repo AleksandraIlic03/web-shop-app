@@ -3,6 +3,7 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const productsRouter = require('./routes/products');
 const userRouter = require('./routes/user'); 
+const reviewsRouter = require('./routes/reviews'); // DODAJ OVO
 const multer = require('multer');
 const path = require('path');
 
@@ -57,7 +58,9 @@ const storage = multer.diskStorage({
     }
   });
 
+// REGISTRUJ RUTE
 app.use('/products', productsRouter);
 app.use('/user', userRouter); 
+app.use('/reviews', reviewsRouter); // DODAJ OVO
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

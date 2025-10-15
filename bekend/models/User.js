@@ -13,8 +13,8 @@ class User {
     about = null,
     profileImage = null,
     blocked = false,
-    reviews = [],
-    averageRating = 0
+    averageRating = 0,
+    reviewCount = 0
   ) {
     if (!username || !username.trim()) throw new Error("Korisničko ime je obavezno");
     if (!password || !password.trim()) throw new Error("Lozinka je obavezna");
@@ -33,8 +33,8 @@ class User {
     this.about = about || null;
     this.profileImage = profileImage || null;
     this.blocked = blocked || false;
-    this.reviews = reviews || [];
     this.averageRating = averageRating || 0;
+    this.reviewCount = reviewCount || 0;
   }
   
   addProduct(productId) {
@@ -45,27 +45,24 @@ class User {
 
  
   static validateNewUser(userData) {
-    if (!userData.firstName || !userData.firstName.trim()) throw new Error("Ime je obavezno");
-    if (!userData.lastName || !userData.lastName.trim()) throw new Error("Prezime je obavezno");
-    if (!userData.email || !userData.email.trim()) throw new Error("Email je obavezan");
-    if (!userData.phoneNumber || !userData.phoneNumber.trim()) throw new Error("Broj telefona je obavezan");
-  }
-
-  
-  addReview(review) {
-    this.reviews.push(review);
-    this.updateAverageRating();
-  }
-
-  
-  updateAverageRating() {
-    if (this.reviews.length === 0) {
-      this.averageRating = 0;
-      return;
+    if (!userData.username || userData.username.trim() === '') {
+      throw new Error('Korisničko ime je obavezno');
     }
-    
-    const sum = this.reviews.reduce((total, review) => total + review.rating, 0);
-    this.averageRating = sum / this.reviews.length;
+    if (!userData.password || userData.password.trim() === '') {
+      throw new Error('Lozinka je obavezna');
+    }
+    if (!userData.role || !['KUPAC', 'PRODAVAC'].includes(userData.role)) {
+      throw new Error('Uloga mora biti KUPAC ili PRODAVAC');
+    }
+    if (!userData.firstName || userData.firstName.trim() === '') {
+      throw new Error('Ime je obavezno');
+    }
+    if (!userData.lastName || userData.lastName.trim() === '') {
+      throw new Error('Prezime je obavezno');
+    }
+    if (!userData.email || userData.email.trim() === '') {
+      throw new Error('Email je obavezan');
+    }
   }
 }
 

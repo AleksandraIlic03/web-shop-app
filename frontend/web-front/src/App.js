@@ -9,6 +9,14 @@ import OffersPage from "./pages/OffersPage/OffersPage";
 import PendingOrdersPage from "./pages/PendingOrdersPage/PendingOrdersPage"; 
 import PurchasesPage from "./pages/PurchasesPage/PurchasesPage";
 import ProfileUpdatePage from "./pages/ProfileUpdatePage/ProfileUpdatePage";
+import RateSellerPage from './pages/RateSellerPage/RateSellerPage';
+import RateBuyerPage from './pages/RateBuyerPage/RateBuyerPage';
+import SellerProfilePage from './pages/SellerProfilePage/SellerProfilePage';
+import BuyerProfilePage from './pages/BuyerProfilePage/BuyerProfilePage';
+import UsersListPage from './pages/UsersListPage/UsersListPage';
+import SoldProductsPage from './pages/SoldProductsPage/SoldProductsPage';
+import MyReviewsPage from './pages/MyReviewsPage/MyReviewsPage';
+import MySellerReviewsPage from './pages/MySellerReviewsPage/MySellerReviewsPage';
 import "./App.css";
 
 function App() {
@@ -28,6 +36,14 @@ function App() {
           <Route path="/orders" element={<PendingOrdersPage />} />
           <Route path="/purchases" element={<PurchasesPage />} />
           <Route path="/profile" element={<ProfileUpdatePage />} />
+          <Route path="/rate-seller/:productId/:sellerId" element={<RateSellerPage />} />
+          <Route path="/rate-buyer/:productId/:buyerId" element={<RateBuyerPage />} />
+          <Route path="/seller-profile/:sellerId" element={<SellerProfilePage />} />
+          <Route path="/buyer-profile/:buyerId" element={<BuyerProfilePage />} />
+          <Route path="/users" element={<UsersListPage />} />
+          <Route path="/sold-products" element={<SoldProductsPage />} />
+          <Route path="/my-reviews" element={<MyReviewsPage />} />
+          <Route path="/my-seller-reviews" element={<MySellerReviewsPage />} />
 
         </Routes>
       </HashRouter>

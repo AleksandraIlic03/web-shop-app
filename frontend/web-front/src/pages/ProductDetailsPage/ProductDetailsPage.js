@@ -6,15 +6,22 @@ import "./ProductDetailsPage.css";
 export default function ProductDetailsPage() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [seller, setSeller] = useState(null);
   const [offer, setOffer] = useState("");
   const navigate = useNavigate();
   const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { role: "GUEST" };
 
-  // funkcija za učitavanje proizvoda
+  // funkcija za učitavanje proizvoda i prodavca
   const loadProduct = useCallback(async () => {
     try {
       const res = await axios.get(`http://localhost:3000/products/${id}`);
       setProduct(res.data);
+      
+      // Učitaj podatke o prodavcu
+      if (res.data.sellerId) {
+        const sellerRes = await axios.get(`http://localhost:3000/user/${res.data.sellerId}`);
+        setSeller(sellerRes.data);
+      }
     } catch {
       alert("Greška pri učitavanju proizvoda");
     }
@@ -77,6 +84,27 @@ export default function ProductDetailsPage() {
       <p><strong>Datum objavljivanja:</strong> {product.createdAt}</p>
       {product.saleType === "AUKCIJA" && (
         <p><strong>Trenutna najviša ponuda:</strong> {product.currentHighestOffer || product.price}</p>
+      )}
+      
+      {seller && (
+        <div className="seller-info">
+          <p>
+            <strong>Prodavac:</strong> {seller.firstName} {seller.lastName} 
+            {seller.averageRating > 0 ? (
+              <span className="seller-rating">
+                ⭐ {seller.averageRating.toFixed(1)}/5 ({seller.reviewCount} {seller.reviewCount === 1 ? 'recenzija' : 'recenzija'})
+              </span>
+            ) : (
+              <span className="seller-rating"> (nema recenzija)</span>
+            )}
+          </p>
+          <button 
+            className="view-seller-profile-btn"
+            onClick={() => navigate(`/seller-profile/${seller.id}`)}
+          >
+            Pogledaj sve recenzije
+          </button>
+        </div>
       )}
 
       <div className="button-group">

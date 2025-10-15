@@ -3,7 +3,7 @@ const router = express.Router();
 const OfferDAO = require('../dao/OfferDAO');
 const offerDAO = new OfferDAO();
 
-// Dodavanje ponude na aukciji
+
 router.post('/:productId', (req, res) => {
   const { buyerId, price } = req.body;
   const offer = offerDAO.addOffer(req.params.productId, buyerId, Number(price));
@@ -12,7 +12,7 @@ router.post('/:productId', (req, res) => {
   res.json(offer);
 });
 
-// Dohvati sve ponude za proizvod
+
 router.get('/:productId', (req, res) => {
   const offers = offerDAO.getOffers(req.params.productId);
   res.json(offers);

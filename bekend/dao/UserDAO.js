@@ -42,6 +42,8 @@ class UserDAO {
         const about = parts[10] || null;
         const profileImage = parts[11] || null;
         const blocked = parts[12] === "true";
+        const averageRating = parseFloat(parts[13]) || 0;
+        const reviewCount = parseInt(parts[14]) || 0;
         
         this.users[id] = new User(
           id, 
@@ -56,7 +58,9 @@ class UserDAO {
           birthDate, 
           about, 
           profileImage,
-          blocked
+          blocked,
+          averageRating,
+          reviewCount
         );
       }
     }
@@ -103,7 +107,9 @@ class UserDAO {
         u.birthDate || "",
         u.about || "",
         u.profileImage || "",
-        u.blocked || false
+        u.blocked || false,
+        u.averageRating || 0,
+        u.reviewCount || 0
       ].join(";");
       
       return line;
@@ -194,6 +200,17 @@ class UserDAO {
   
   getUser(id) {
     return this.users[id] || null;
+  }
+
+  updateUserAverageRating(userId, averageRating, reviewCount) {
+    const user = this.users[userId];
+    if (user) {
+      user.averageRating = parseFloat(averageRating.toFixed(2));
+      user.reviewCount = reviewCount;
+      this.saveUsers();
+      return user;
+    }
+    return null;
   }
 }
 

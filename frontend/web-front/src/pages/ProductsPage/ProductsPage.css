@@ -57,7 +57,7 @@ html, body {
   font-size: 1.5rem;
   border-radius: 0; 
   font-weight: bold;
-  padding: 10px 20px;
+  padding: 10px 40px;
   display: flex; 
   justify-content: space-between; 
   align-items: center;
@@ -151,7 +151,7 @@ html, body {
 .search-container {
   display: flex;
   align-items: center;
-  margin-left: 10px;
+  position: relative;
 }
 
 .search-input {
@@ -160,8 +160,8 @@ html, body {
   border-bottom: 2px solid white;
   color: white;
   font-size: 1rem;
-  padding: 5px 0;
-  width: 150px; 
+  padding: 5px 25px 5px 0;
+  width: 180px; 
   outline: none;
 }
 
@@ -172,8 +172,10 @@ html, body {
 .search-icon {
   color: white;
   font-size: 1rem;
-  margin-left: 5px;
+  position: absolute;
+  right: 0;
   cursor: pointer;
+  pointer-events: none;
 }
 
 .search-icon:hover {
@@ -319,7 +321,8 @@ html, body {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 20px; 
+  gap: 20px;
+  flex: 1;
 }
 
 .logo-text {
@@ -333,7 +336,9 @@ html, body {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 15px; 
+  gap: 15px;
+  flex: 1;
+  justify-content: flex-end;
 }
 
 .nav-button {
@@ -381,21 +386,21 @@ html, body {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: white; 
+  color: white !important; 
   padding: 8px 10px 10px 5px; 
   font-weight: normal; 
 }
 
 .user-name {
   font-weight: normal; 
-  color: white; 
+  color: white !important; 
   font-size: 1rem;
 }
 
 .dropdown-arrow {
   font-size: 0.7rem;
   font-weight: normal; 
-  color: white;
+  color: white !important;
 }
 
 .dropdown-menu {

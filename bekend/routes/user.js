@@ -6,7 +6,18 @@ const fs = require('fs');
 const path = require('path');
 
 router.get('/', (req, res) => {
-  res.send('User router is working');
+  try {
+    const users = Object.values(dao.users).map(user => {
+      const { password, ...userWithoutPassword } = user;
+      if (userWithoutPassword.profileImage && !userWithoutPassword.profileImage.startsWith('http')) {
+        userWithoutPassword.profileImage = `http://localhost:3000/${userWithoutPassword.profileImage}`;
+      }
+      return userWithoutPassword;
+    });
+    res.json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Greška pri dobijanju liste korisnika" });
+  }
 });
 
 router.post('/login', (req, res) => {

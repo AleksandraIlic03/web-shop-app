@@ -1,9 +1,6 @@
-// src/pages/purchases/PurchasesPage.js
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import PurchasesContainer from "./components/PurchasesContainer.js";
-import { productActions, productsReducer } from "../ProductsPage/productsReducer.js";
-import { useProductsList } from "../../hooks/useProductsList";
 import "./PurchasesPage.css";
 
 const UserDropdown = ({ username, handleLogout }) => {
@@ -27,24 +24,66 @@ const UserDropdown = ({ username, handleLogout }) => {
 };
 
 export default function PurchasesPage() {
-  const [products, dispatch] = useReducer(productsReducer, []);
+  const [products, setProducts] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const productsList = useProductsList();
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("currentUser"));
     setCurrentUser(user);
   }, []);
 
-  useEffect(() => {
-    if (productsList && productsList.length > 0 && currentUser) {
-      const purchasedProducts = productsList.filter(
-        (p) => p.status === "Obrada" && p.buyerId === currentUser.id
-      );
-      dispatch({ type: productActions.SET, payload: purchasedProducts });
+  const loadMyPurchases = useCallback(async () => {
+    try {
+      setLoading(true);
+      
+      const response = await fetch('http://localhost:3000/products');
+      const allProducts = await response.json();
+      
+      console.log('Svi proizvodi:', allProducts);
+      console.log('Moj ID:', currentUser.id);
+      
+      // Filtriraj moje kupovine
+      const myPurchases = allProducts.filter(product => {
+        const buyerIdMatch = product.buyerId === currentUser.id.toString() || product.buyerId === currentUser.id;
+        const isValidStatus = product.status === 'Prodato' || product.status === 'Obrada';
+        console.log(`${product.name}: buyerMatch=${buyerIdMatch}, statusMatch=${isValidStatus}`);
+        return buyerIdMatch && isValidStatus;
+      });
+      
+      console.log('Moje kupovine:', myPurchases);
+
+      // Učitaj sve recenzije koje je ovaj kupac ostavio
+      try {
+        const reviewsResponse = await fetch(`http://localhost:3000/reviews/buyer/${currentUser.id}`);
+        const userReviews = await reviewsResponse.json();
+        
+        // Dodaj flag da li je recenzija već ostavljena
+        const purchasesWithReviewFlag = myPurchases.map(product => ({
+          ...product,
+          hasReview: userReviews.some(review => review.proizvodId === product.id)
+        }));
+        
+        setProducts(purchasesWithReviewFlag);
+      } catch (reviewError) {
+        console.log('Greška pri učitavanju recenzija, koristim proizvode bez flagova:', reviewError);
+        setProducts(myPurchases);
+      }
+      
+      setLoading(false);
+      
+    } catch (error) {
+      console.error('Greška pri učitavanju kupovina:', error);
+      setLoading(false);
     }
-  }, [productsList, currentUser]);
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadMyPurchases();
+    }
+  }, [currentUser, loadMyPurchases]);
 
   const handleLogout = () => {
     localStorage.removeItem("currentUser");
@@ -52,6 +91,10 @@ export default function PurchasesPage() {
     setCurrentUser(null);
     navigate("/", { replace: true });
   };
+
+  if (loading) {
+    return <div>Učitavaju se kupovine...</div>;
+  }
 
   return (
     <div id="purchases-page">
@@ -61,6 +104,20 @@ export default function PurchasesPage() {
           
           <button className="nav-button home-button" onClick={() => navigate("/products")}>
             Home
+          </button>
+
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
+          </button>
+
+          <button
+            className="nav-button my-reviews-button"
+            onClick={() => navigate("/my-reviews")}
+          >
+            My Reviews
           </button>
 
           {currentUser && currentUser.role === "PRODAVAC" && (
@@ -103,7 +160,7 @@ export default function PurchasesPage() {
 
       <div id="products">
         <div>
-          <h3>Moje kupovine (u obradi)</h3>
+          <h3>Moje kupovine</h3>
           <PurchasesContainer products={products} />
         </div>
       </div>

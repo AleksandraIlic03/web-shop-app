@@ -1,0 +1,161 @@
+.rate-buyer-page {
+  min-height: 100vh;
+  background-color: #FDFBF8;
+  padding: 20px;
+}
+
+.rate-buyer-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: white;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.rate-buyer-container h1 {
+  text-align: center;
+  color: #48252F;
+  margin-bottom: 30px;
+  font-size: 2rem;
+}
+
+.buyer-info-card,
+.product-info-card {
+  background-color: #f8f8f8;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #48252F;
+}
+
+.buyer-info-card h3,
+.product-info-card h3 {
+  margin: 0 0 10px 0;
+  color: #251318;
+  font-size: 1.2rem;
+}
+
+.buyer-info-card p,
+.product-info-card p {
+  margin: 5px 0;
+  color: #666;
+}
+
+.buyer-about {
+  margin-top: 10px;
+  font-style: italic;
+  color: #555;
+}
+
+.rate-form {
+  margin-top: 30px;
+}
+
+.rating-selector {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.rating-selector label {
+  display: block;
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #251318;
+  font-size: 1.1rem;
+}
+
+.stars-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.star {
+  font-size: 3rem;
+  color: #ddd;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.star:hover {
+  transform: scale(1.2);
+}
+
+.star.selected {
+  color: #ff9500;
+}
+
+.rating-text {
+  margin-top: 10px;
+  color: #666;
+  font-size: 1rem;
+}
+
+.comment-section {
+  margin-bottom: 25px;
+}
+
+.comment-section label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #251318;
+  font-size: 1.1rem;
+}
+
+.comment-section textarea {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.comment-section textarea:focus {
+  outline: none;
+  border-color: #48252F;
+}
+
+.button-group {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.submit-button,
+.back-button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 15px;
+  background-color: #48252F;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.submit-button:hover,
+.back-button:hover {
+  background-color: #5a2f3b;
+}
+
+.loading {
+  text-align: center;
+  padding: 50px;
+  font-size: 1.2rem;
+  color: #666;
+}

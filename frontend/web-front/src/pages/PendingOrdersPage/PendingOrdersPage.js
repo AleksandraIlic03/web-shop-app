@@ -76,6 +76,13 @@ export default function PendingOrdersPage() {
             Home
           </button>
 
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
+          </button>
+
           {currentUser && currentUser.role === "PRODAVAC" && (
             <button
               className="nav-button offers-button"

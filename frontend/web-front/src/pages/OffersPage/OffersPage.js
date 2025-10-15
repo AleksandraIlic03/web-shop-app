@@ -1,4 +1,4 @@
-// src/pages/offers/OffersPage.js
+
 import React, { useEffect, useReducer, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ProductContainer from "./components/OffersContainer.js";
@@ -37,7 +37,7 @@ export default function OffersPage() {
     setCurrentUser(user);
   }, []);
 
-  // filtriramo samo proizvode tipa AUKCIJA
+ 
   useEffect(() => {
     if (productsList && productsList.length > 0) {
       const auctionProducts = productsList.filter(
@@ -62,6 +62,13 @@ export default function OffersPage() {
           
           <button className="nav-button home-button" onClick={() => navigate("/products")}>
             Home
+          </button>
+
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
           </button>
 
           {currentUser && currentUser.role === "PRODAVAC" && (

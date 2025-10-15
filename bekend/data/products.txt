@@ -1,3 +1,5 @@
-1;Samsung TV;/data/imagesOfProducts/product-1760060351220-642229624.png;Opis Samsung TV;Elektronika;25000;FIKSNA;3;10/10/2025;;Na prodaju;;;true;;false
+1;Samsung TV;/data/imagesOfProducts/product-1760060351220-642229624.png;Opis Samsung TV;Elektronika;25000;FIKSNA;3;10/10/2025;;Prodato;5;;true;;false
 2;Dell Monitor;/data/imagesOfProducts/product-1760060371679-592779041.webp;27” monitor za rad i gaming;Elektronika;25000;FIKSNA;3;10/10/2025;;Na prodaju;;;true;;false
-3;Sat;/data/imagesOfProducts/product-1760062266255-710775796.jpg;Zidni sat;Dekoracija;2000;FIKSNA;3;10/10/2025;;Na prodaju;;;true;;false
+3;Sat;/data/imagesOfProducts/product-1760062266255-710775796.jpg;Zidni sat;Dekoracija;2000;FIKSNA;3;10/10/2025;;Obrada;5;;true;;false
+4;Sto;/data/imagesOfProducts/product-1760062266255-710775796.jpg;Sto;Dekoracija;2000;FIKSNA;3;10/10/2025;;Prodato;5;;true;;false
+5;Slusalice;/data/imagesOfProducts/product-1760564127071-471417974.jpeg;Sive;Elektronika;4000;FIKSNA;3;10/15/2025;;Prodato;5;;true;;true

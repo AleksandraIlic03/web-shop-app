@@ -50,12 +50,12 @@ router.post('/:id/reject', (req, res) => {
 
   router.post('/', (req, res) => {
     try {
-      console.log("Received product data:", req.body); // Debug log
+     
       
       const p = new Product(
         null,
         req.body.name,
-        req.body.image || null, // ✅ Image polje
+        req.body.image || null, 
         req.body.description,
         req.body.category,
         req.body.price,
@@ -64,7 +64,7 @@ router.post('/:id/reject', (req, res) => {
       );
       
       const savedProduct = dao.save(p);
-      console.log("Product saved:", savedProduct); // Debug log
+     
       res.json(savedProduct);
     } catch (err) {
       console.error("Error creating product:", err);
@@ -96,7 +96,7 @@ router.post('/:id/buy', (req, res) => {
   res.json(product);
 });
 
-// Dohvati sve ponude
+
 router.get('/:id/offers', (req, res) => {
   const product = dao.findProduct(req.params.id);
   if (!product) return res.status(404).json([]);

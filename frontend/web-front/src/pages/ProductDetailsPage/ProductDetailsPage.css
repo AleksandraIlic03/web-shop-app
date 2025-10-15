@@ -101,3 +101,40 @@
   background-color: #517a91;
   transform: scale(1.05);
 }
+
+.seller-info {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: #f0f8ff;
+  border: 1px solid #659bb9;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.seller-info p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.seller-rating {
+  margin-left: 10px;
+  color: #ff9500;
+  font-weight: bold;
+}
+
+.view-seller-profile-btn {
+  margin-top: 10px;
+  padding: 8px 16px;
+  background-color: #659bb9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s;
+}
+
+.view-seller-profile-btn:hover {
+  background-color: #517a91;
+}

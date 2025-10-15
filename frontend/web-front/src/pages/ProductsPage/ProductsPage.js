@@ -192,10 +192,28 @@ export default function ProductsPage() {
 
           <button
             className="nav-button home-button"
-            onClick={() => navigate("/products")}
+            onClick={() => {
+              handleLogout();
+            }}
           >
             Home
           </button>
+
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
+          </button>
+
+          {currentUser && currentUser.role === "KUPAC" && (
+            <button
+              className="nav-button my-reviews-button"
+              onClick={() => navigate("/my-reviews")}
+            >
+              My Reviews
+            </button>
+          )}
 
           {currentUser && currentUser.role === "PRODAVAC" && (
             <>
@@ -210,6 +228,18 @@ export default function ProductsPage() {
                 onClick={() => navigate("/orders")}
               >
                 Requests
+              </button>
+              <button
+                className="nav-button sold-button"
+                onClick={() => navigate("/sold-products")}
+              >
+                Sold
+              </button>
+              <button
+                className="nav-button my-reviews-button"
+                onClick={() => navigate("/my-seller-reviews")}
+              >
+                My Reviews
               </button>
             </>
           )}

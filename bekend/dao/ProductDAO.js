@@ -15,34 +15,63 @@ class ProductDAO {
 
   loadProducts() {
     if (!fs.existsSync(this.filePath)) return;
-    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
-
-    for (let line of lines) {
-      line = line.trim();
-      if (!line) continue;
-
-      const [
-        id, name, image, description, category, price, saleType, sellerId,
-        createdAt, offersString, status, buyerId, currentBidder,
-        isAuctionActive, rejectionReason, deleted
-      ] = line.split(';');
-
-      if (deleted === "true") continue;
-
-      const offerIds = offersString ? offersString.split('|') : [];
-      const offers = offerIds
-        .map(oid => this.offerDAO.getOffer(oid))
-        .filter(o => o); 
-
-      const product = new Product(
-        id, name, image, description, category, Number(price), saleType, sellerId,
-        createdAt, offers, status, buyerId, currentBidder,
-        isAuctionActive === 'true', rejectionReason, deleted === 'true'
-      );
-
-
-      product.currentBidder = currentBidder || null;
-      this.products[id] = product;
+    
+    try {
+        const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+        console.log(`📁 Čitam ${lines.length} linija iz products.txt`);
+        
+        for (let line of lines) {
+            line = line.trim();
+            if (!line) continue;
+            
+            console.log(`📝 Linija: ${line}`);
+            
+            const parts = line.split(';');
+            console.log(`🔧 Broj delova: ${parts.length}`);
+            
+           
+            if (parts.length >= 16){
+                const id = parts[0];
+                const name = parts[1];
+                const image = parts[2];
+                const description = parts[3];
+                const category = parts[4];
+                const price = parseFloat(parts[5]);
+                const saleType = parts[6];
+                const sellerId = parts[7];
+                const datePosted = parts[8];
+                const offers = parts[9] || "";
+                const status = parts[10];
+                const buyerId = parts[11] || null;  
+               
+                
+                console.log(`✅ ${name}: buyerId="${buyerId}", status="${status}"`);
+                
+                const product = new Product(
+                    id,
+                    name,
+                    image,
+                    description,
+                    category,
+                    price,
+                    saleType,
+                    sellerId,
+                    datePosted,
+                    offers,
+                    status,
+                    buyerId
+                );
+                
+                this.products[id] = product;
+            } else {
+                console.log(`⚠️ Linija ima samo ${parts.length} delova, treba 17`);
+            }
+        }
+        
+        console.log(`📊 Učitano proizvoda: ${Object.keys(this.products).length}`);
+        
+    } catch (error) {
+        console.error('❌ Greška:', error);
     }
   }
 
@@ -168,7 +197,7 @@ class ProductDAO {
       if (!product.offers) product.offers = [];
         product.offers.push(offer);
 
-      // Ako je ovo najveća ponuda, ažuriraj cenu i trenutnog kupca
+     
       if (!product.price || price > product.price) {
         product.price = price;
         product.currentBidder = buyerId;
