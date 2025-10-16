@@ -18,11 +18,16 @@
     background-color: #FFFAF0;
     }
 
+    .no-auctions {
+    font-size: 1.1rem;
+    color: #48252F;
+    padding: 40px;
+    text-align: center;
+    }
+
     .auction-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: 140px;
     width: 100%;
     padding: 20px;
     background-color: #fff;
@@ -33,19 +38,28 @@
     }
 
     .auction-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(72, 37, 47, 0.12);
+    }
+
+    .auction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
     }
 
     .auction-details {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     word-wrap: break-word;
+    flex: 1;
     }
 
     .auction-name {
-    font-size: 1.15rem;
+    font-size: 1.3rem;
     font-weight: 600;
     color: #48252F;
     margin: 0;
@@ -54,20 +68,95 @@
 
     .auction-price {
     font-size: 1rem;
-    font-weight: 400;
+    font-weight: 500;
     color: #75394a;
     margin: 0;
     line-height: 1.3;
+    }
+
+    .offers-count {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #999;
+    margin: 0;
+    line-height: 1.3;
+    }
+
+    .expand-arrow {
+    font-size: 1.2rem;
+    color: #48252F;
+    font-weight: bold;
+    padding: 0 10px;
+    transition: transform 0.2s ease;
+    user-select: none;
+    }
+
+    .offers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
+    }
+
+    .offer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    border-left: 3px solid #48252F;
+    transition: background-color 0.2s ease;
+    }
+
+    .offer-item:hover {
+    background-color: #f0f0f0;
+    }
+
+    .offer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    }
+
+    .offer-buyer {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #48252F;
+    }
+
+    .offer-price {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #75394a;
+    }
+
+    .offer-date {
+    font-size: 0.85rem;
+    color: #999;
+    white-space: nowrap;
+    }
+
+    .no-offers {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-style: italic;
     }
 
     .auction-actions {
     display: flex;
     justify-content: center;
     margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
     }
 
     .end-auction-btn {
-    padding: 10px 24px;
+    padding: 12px 32px;
     font-size: 1rem;
     font-weight: 500;
     border: none;
@@ -88,15 +177,24 @@
     @media (max-width: 500px) {
     .auction-card {
         padding: 16px 12px;
-        min-height: 120px;
     }
 
     .auction-name {
-        font-size: 1rem;
+        font-size: 1.1rem;
     }
 
     .auction-price {
         font-size: 0.9rem;
+    }
+
+    .offer-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .offer-date {
+        align-self: flex-end;
     }
 
     .end-auction-btn {

@@ -1,4 +1,5 @@
 const Offer = require('./Offer');
+const Location = require('./Location');
 
 class Product {
   constructor(
@@ -16,7 +17,8 @@ class Product {
     buyerId = null,
     currentBidder,
     isAuctionActive = true,
-    rejectionReason = null,
+    rejectionReason = null,alreadyReported = false,
+    location = null,
     deleted = false
   ) {
     if (!name?.trim()) throw new Error("Naziv je obavezan");
@@ -42,6 +44,17 @@ class Product {
     this.isAuctionActive = isAuctionActive;
     this.rejectionReason = rejectionReason;
     this.deleted = deleted;
+    this.alreadyReported = alreadyReported;
+    // Parsiranje lokacije sa Location klasom
+    if (location instanceof Location) {
+      this.location = location;
+    } else if (typeof location === 'string') {
+      this.location = Location.fromFileFormat(location);
+    } else if (location && typeof location === 'object') {
+      this.location = Location.fromObject(location);
+    } else {
+      this.location = null;
+    }
   }
 
   addOffer(offer) {

@@ -9,11 +9,14 @@ const UserDropdown = ({ username, handleLogout }) => {
   return (
     <div className="user-dropdown">
       <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
-        <span>{username}</span> <span>{isOpen ? "▲" : "▼"}</span>
+        <span className="user-name">{username}</span>
+        <span className="dropdown-arrow">{isOpen ? "▲" : "▼"}</span>
       </div>
       {isOpen && (
         <div className="dropdown-menu">
-          <button onClick={handleLogout}>Logout</button>
+          <button className="logout-button-dropdown" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
       )}
     </div>
@@ -34,7 +37,10 @@ export default function PendingOrdersPage() {
   useEffect(() => {
     fetch("http://localhost:3000/products/requests") 
       .then((res) => res.json())
-      .then((data) => setProducts(data))
+      .then((data) => {
+        console.log("Received products:", data);
+        setProducts(data);
+      })
       .catch((err) => console.error(err));
   }, []);
 
@@ -76,13 +82,6 @@ export default function PendingOrdersPage() {
             Home
           </button>
 
-          <button
-            className="nav-button users-button"
-            onClick={() => navigate("/users")}
-          >
-            Users
-          </button>
-
           {currentUser && currentUser.role === "PRODAVAC" && (
             <button
               className="nav-button offers-button"
@@ -115,14 +114,14 @@ export default function PendingOrdersPage() {
 </div>
       </header>
 
-            <div id="products">
+      <div id="products">
         <h3>Requests</h3>
         <ProductContainer
             products={products}
             onApprove={handleApprove}
             onReject={handleReject}
         />
-        </div>
+      </div>
     </div>
   );
 }

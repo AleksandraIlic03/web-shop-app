@@ -23,6 +23,8 @@ export default function PendingProductContainer({ products, onApprove, onReject 
 
   if (!products || products.length === 0) return <p className="ppc-no-products">Nema proizvoda u obradi.</p>;
 
+  console.log("Products in container:", products);
+
   return (
     <div className="ppc-container">
       {products.map(p => (
@@ -32,16 +34,18 @@ export default function PendingProductContainer({ products, onApprove, onReject 
             <span className="ppc-price">{p.price} RSD</span>
           </div>
 
-          <div className="ppc-details-grid">
-            <p><strong>Kategorija:</strong></p>
-            <p>{p.category}</p>
-            <p><strong>Kreirano:</strong></p>
-            <p>{p.createdAt}</p>
-          </div>
+          <div className="ppc-content">
+            <div className="ppc-details-grid">
+              <p><strong>Kategorija:</strong></p>
+              <p>{p.category}</p>
+              <p><strong>Kreirano:</strong></p>
+              <p>{p.createdAt}</p>
+            </div>
 
-          <div className="ppc-actions">
-            <button className="ppc-approve-btn" onClick={() => onApprove(p)}>✅ Odobri</button>
-            <button className="ppc-reject-toggle-btn" onClick={() => toggleRejectInput(p.id)}>❌ Odbij {rejectMap[p.id] ? '▲' : '▼'}</button>
+            <div className="ppc-actions">
+              <button className="ppc-approve-btn" onClick={() => onApprove(p)}>✅ Odobri</button>
+              <button className="ppc-reject-toggle-btn" onClick={() => toggleRejectInput(p.id)}>❌ Odbij {rejectMap[p.id] ? '▲' : '▼'}</button>
+            </div>
           </div>
 
           {rejectMap[p.id] && (

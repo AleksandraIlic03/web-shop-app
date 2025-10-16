@@ -3,7 +3,9 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const productsRouter = require('./routes/products');
 const userRouter = require('./routes/user'); 
-const reviewsRouter = require('./routes/reviews'); // DODAJ OVO
+const reviewsRouter = require('./routes/reviews');
+const reportRoutes = require('./routes/reportRoutes');
+const categoryRoutes = require('./routes/categories');
 const multer = require('multer');
 const path = require('path');
 
@@ -45,7 +47,8 @@ const storage = multer.diskStorage({
   });
   
   app.use('/data/imagesOfProducts', express.static('data/imagesOfProducts'));
-  
+  app.use('/data/reportImages', express.static(path.join(__dirname, 'data/reportImages')));
+
   app.post('/api/upload-image', upload.single('image'), (req, res) => {
     try {
       if (!req.file) {
@@ -61,6 +64,8 @@ const storage = multer.diskStorage({
 // REGISTRUJ RUTE
 app.use('/products', productsRouter);
 app.use('/user', userRouter); 
-app.use('/reviews', reviewsRouter); // DODAJ OVO
+app.use('/reviews', reviewsRouter);
+app.use('/api', reportRoutes);
+app.use('/api/categories', categoryRoutes);
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

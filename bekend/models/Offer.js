@@ -1,5 +1,5 @@
 class Offer {
-    constructor(id, price, buyerId) {
+    constructor(id, price, buyerId, buyerName = null, dateCreated = null) {
       if (isNaN(price) || price <= 0) {
         throw new Error("Cena mora biti veća od 0");
       }
@@ -9,7 +9,9 @@ class Offer {
   
       this.id = id;        
       this.price = price;  
-      this.buyerId = buyerId; 
+      this.buyerId = buyerId;
+      this.buyerName = buyerName || null;
+      this.dateCreated = dateCreated || new Date().toISOString();
     }
   }
   

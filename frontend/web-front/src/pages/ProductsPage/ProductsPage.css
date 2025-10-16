@@ -57,7 +57,7 @@ html, body {
   font-size: 1.5rem;
   border-radius: 0; 
   font-weight: bold;
-  padding: 10px 40px;
+  padding: 10px 20px;
   display: flex; 
   justify-content: space-between; 
   align-items: center;
@@ -204,9 +204,9 @@ html, body {
 
 .filter-sidebar {
   position: fixed;
-  top: 61px;
+  top: 82px;
   right: 0;
-  height: calc(100vh - 61px); 
+  height: calc(100vh - 82px); 
   width: 320px; 
   background-color: #FDFBF8;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);
@@ -224,8 +224,8 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 2px solid #48252F;
 }
 
@@ -250,12 +250,12 @@ html, body {
 }
 
 .filter-group {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .filter-group label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   color: #48252F;
   font-weight: bold;
   font-size: 0.95rem;
@@ -280,8 +280,8 @@ html, body {
 .filter-buttons {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 25px;
+  gap: 8px;
+  margin-top: 15px;
 }
 
 .apply-filter-button,
@@ -408,11 +408,12 @@ html, body {
   top: 100%; 
   right: 0; 
   background-color: white; 
-  min-width: 140px; 
+  min-width: 160px; 
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.4); 
   z-index: 1001; 
   border-radius: 4px;
   padding: 5px 0;
+  overflow: hidden;
 }
 
 .logout-button-dropdown {
@@ -633,4 +634,45 @@ html, body {
 
 .profile-button-dropdown:hover {
   background-color: #f0f0f0;
+}
+
+.report-button-dropdown {
+  width: 100%;
+  padding: 10px 15px;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #48252F; 
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s ease;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-button-dropdown:hover {
+  background-color: #fff3cd;
+}
+
+/* Ukloni border sa poslednjeg elementa */
+.profile-button-dropdown:last-child,
+.report-button-dropdown:last-child,
+.logout-button-dropdown:last-child {
+  border-bottom: none;
+}
+
+/* Responsive prilagođavanja za dropdown */
+@media (max-width: 768px) {
+  .dropdown-menu {
+    min-width: 140px;
+  }
+  
+  .report-button-dropdown,
+  .profile-button-dropdown,
+  .logout-button-dropdown {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
 }

@@ -1,0 +1,384 @@
+
+.report-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 20px;
+  }
+  
+  /* Modal box */
+  .report-modal {
+    background-color: #FDFBF8;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+  
+  /* Header modala */
+  .report-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 2px solid #48252F;
+    position: sticky;
+    top: 0;
+    background-color: #FDFBF8;
+    z-index: 1;
+  }
+  
+  .report-modal-header h2 {
+    margin: 0;
+    color: #48252F;
+    font-size: 1.5rem;
+  }
+  
+  /* Dugme za zatvaranje */
+  .close-modal-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #48252F;
+    font-size: 2rem;
+    padding: 0;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+    line-height: 1;
+  }
+  
+  .close-modal-button:hover {
+    color: #09382b;
+  }
+  
+  /* Forma */
+  .report-modal-form {
+    padding: 20px;
+  }
+  
+  /* Form group (svako polje) */
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #48252F;
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+  
+  /* Obavezna polja (*) */
+  .required {
+    color: #dc3545;
+  }
+  
+  /* Input polja */
+  .form-group input[type="text"],
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #48252F;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+  }
+  
+  .form-group select {
+    background-color: white;
+    cursor: pointer;
+  }
+  
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+  
+  /* Focus stanje */
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #09382b;
+  }
+  
+  /* Greška u inputu */
+  .input-error {
+    border-color: #dc3545 !important;
+  }
+  
+  /* Tekst greške */
+  .error-text {
+    color: #dc3545;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: block;
+  }
+  
+  /* Brojač karaktera */
+  .char-count {
+    text-align: right;
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 5px;
+  }
+  
+  /* File input (sakriven) */
+  .file-input {
+    display: none;
+  }
+  
+  /* Custom file label (dugme) */
+  .file-label {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #f0f0f0;
+    border: 2px solid #48252F;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #48252F;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+    text-align: center;
+  }
+  
+  .file-label:hover {
+    background-color: #e0e0e0;
+  }
+  
+  /* Kontejner za preview slika */
+  .image-preview-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  
+  /* Pojedinačna slika preview */
+  .image-preview {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 2px solid #48252F;
+  }
+  
+  .image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  /* Dugme za uklanjanje slike */
+  .remove-image-button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: background-color 0.2s ease;
+  }
+  
+  .remove-image-button:hover {
+    background-color: #c82333;
+  }
+  
+  /* Info box (žuto obaveštenje) */
+  .info-box {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: #856404;
+    align-items: flex-start;
+  }
+  
+  /* Error alert (crveno obaveštenje) */
+  .error-alert {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background-color: #f8d7da;
+    border: 1px solid #dc3545;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: #721c24;
+    align-items: center;
+  }
+  
+  /* Grupa dugmadi */
+  .button-group {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  
+  /* Cancel dugme */
+  .cancel-button {
+    padding: 12px 24px;
+    border: 2px solid #48252F;
+    background-color: transparent;
+    color: #48252F;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+  }
+  
+  .cancel-button:hover:not(:disabled) {
+    background-color: #f0f0f0;
+  }
+  
+  .cancel-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  /* Submit dugme */
+  .submit-button {
+    padding: 12px 24px;
+    border: none;
+    background-color: #48252F;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+  }
+  
+  .submit-button:hover:not(:disabled) {
+    background-color: #09382b;
+  }
+  
+  .submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  /* Success poruka */
+  .success-message {
+    padding: 40px;
+    text-align: center;
+  }
+  
+  /* Success ikonica */
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #28a745;
+    color: white;
+    font-size: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    animation: scaleIn 0.3s ease;
+  }
+  
+  @keyframes scaleIn {
+    from {
+      transform: scale(0);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  
+  .success-message h3 {
+    color: #48252F;
+    margin-bottom: 10px;
+  }
+  
+  .success-message p {
+    color: #666;
+    line-height: 1.6;
+  }
+  
+  /* ========== RESPONSIVE ========== */
+  
+  @media (max-width: 768px) {
+    .report-modal {
+      max-width: 95%;
+      margin: 10px;
+    }
+  
+    .report-modal-header {
+      padding: 15px;
+    }
+  
+    .report-modal-header h2 {
+      font-size: 1.2rem;
+    }
+  
+    .report-modal-form {
+      padding: 15px;
+    }
+  
+    .button-group {
+      flex-direction: column;
+    }
+  
+    .cancel-button,
+    .submit-button {
+      width: 100%;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .report-modal-header h2 {
+      font-size: 1.1rem;
+    }
+  
+    .form-group label {
+      font-size: 0.9rem;
+    }
+  
+    .image-preview {
+      width: 80px;
+      height: 80px;
+    }
+  
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 2rem;
+    }
+  }

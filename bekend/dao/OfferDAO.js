@@ -17,24 +17,30 @@ class OfferDAO {
       line = line.trim();
       if (!line) continue;
 
-      const [id, buyerId, price] = line.split(';');
-      this.offers[id] = new Offer(id, Number(price), buyerId);
+      const [id, buyerId, price, buyerName, dateCreated] = line.split(';');
+      this.offers[id] = new Offer(
+        id, 
+        Number(price), 
+        buyerId, 
+        buyerName || null,
+        dateCreated || new Date().toISOString()
+      );
     }
   }
 
   saveOffers() {
     const lines = Object.values(this.offers).map(o =>
-      [o.id, o.buyerId, o.price].join(';')
+      [o.id, o.buyerId, o.price, o.buyerName || '', o.dateCreated || new Date().toISOString()].join(';')
     );
     fs.writeFileSync(this.filePath, lines.join('\n'));
   }
 
-  addOffer(buyerId, price) {
+  addOffer(buyerId, price, buyerName = null) {
     const maxId = Object.keys(this.offers).length === 0 ? 0
       : Math.max(...Object.keys(this.offers).map(x => parseInt(x)));
     const id = (maxId + 1).toString();
   
-    const offer = new Offer(id, Number(price), buyerId);
+    const offer = new Offer(id, Number(price), buyerId, buyerName);
   
     this.offers[id] = offer;
     this.saveOffers(); 

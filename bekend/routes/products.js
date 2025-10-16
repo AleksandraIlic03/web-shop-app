@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const ProductDAO = require('../dao/ProductDAO');
 const Product = require('../models/Product');
+const Location = require('../models/Location');
 const dao = new ProductDAO();
 
 router.get('/', (req, res) => {
@@ -50,21 +51,41 @@ router.post('/:id/reject', (req, res) => {
 
   router.post('/', (req, res) => {
     try {
-     
+      console.log("Received product data:", req.body); // Debug log
+      
+      // Kreiranje Location objekta ako postoji
+      let location = null;
+      if (req.body.location) {
+        if (typeof req.body.location === 'object') {
+          location = Location.fromObject(req.body.location);
+        } else if (typeof req.body.location === 'string') {
+          location = Location.fromFileFormat(req.body.location);
+        }
+      }
       
       const p = new Product(
         null,
         req.body.name,
-        req.body.image || null, 
+        req.body.image || null,
         req.body.description,
         req.body.category,
         req.body.price,
         req.body.saleType,
-        req.body.sellerId
+        req.body.sellerId,
+        null, // createdAt
+        [], // offers
+        "Na prodaju", // status
+        null, // buyerId
+        null, // currentBidder
+        true, // isAuctionActive
+        null, // rejectionReason
+        false, // alreadyReported
+        location, // Location objekat
+        false // deleted
       );
       
       const savedProduct = dao.save(p);
-     
+      console.log("Product saved:", savedProduct); // Debug log
       res.json(savedProduct);
     } catch (err) {
       console.error("Error creating product:", err);
@@ -73,16 +94,63 @@ router.post('/:id/reject', (req, res) => {
   });
 
 router.put('/:id', (req, res) => {
-  const p = new Product(
-    req.params.id,
-    req.body.name,
-    req.body.description,
-    req.body.category,
-    req.body.price,
-    req.body.saleType,
-    req.body.sellerId
-  );
-  res.json(dao.updateProduct(req.params.id, p));
+  try {
+    console.log("Updating product:", req.params.id, req.body);
+    
+    // Dohvati postojeći proizvod
+    const existingProduct = dao.findProduct(req.params.id);
+    if (!existingProduct) {
+      return res.status(404).json({ message: "Proizvod nije pronađen" });
+    }
+    
+    // Validacija: Ako je aukcija i ima ponuda, ne dozvoli izmenu
+    if (existingProduct.saleType === "AUKCIJA" && 
+        existingProduct.offers && 
+        existingProduct.offers.length > 0) {
+      return res.status(400).json({ 
+        message: "Proizvod sa aukcijom se može izmeniti samo ako nema nijedne ponude" 
+      });
+    }
+    
+    // Kreiranje Location objekta ako postoji
+    let location = null;
+    if (req.body.location) {
+      if (typeof req.body.location === 'object') {
+        location = Location.fromObject(req.body.location);
+      } else if (typeof req.body.location === 'string') {
+        location = Location.fromFileFormat(req.body.location);
+      }
+    }
+
+    // Kreiraj novi Product sa svim podacima
+    const p = new Product(
+      req.params.id,
+      req.body.name,
+      req.body.image || null,
+      req.body.description,
+      req.body.category,
+      req.body.price,
+      req.body.saleType,
+      req.body.sellerId,
+      req.body.createdAt || null,
+      req.body.offers || [],
+      req.body.status || "Na prodaju",
+      req.body.buyerId || null,
+      req.body.currentBidder || null,
+      req.body.isAuctionActive !== undefined ? req.body.isAuctionActive : true,
+      req.body.rejectionReason || null,
+      req.body.alreadyReported || false,
+      location,
+      req.body.deleted || false
+    );
+    
+    const updatedProduct = dao.updateProduct(req.params.id, p);
+    console.log("Product updated:", updatedProduct);
+    res.json(updatedProduct);
+  } catch (err) {
+    console.error("Error updating product:", err);
+    res.status(400).json({ message: err.message });
+  }
 });
 
 router.delete('/:id', (req, res) => {
@@ -119,9 +187,23 @@ router.post('/:id/endAuction', (req, res) => {
 
 router.post('/:id/auction', (req, res) => {
   const { buyerId, price } = req.body;
-  const product = dao.bidProduct(req.params.id, buyerId, Number(price));
-  if (!product) return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
-  res.json(product);
+  console.log(`\n=== POST /:id/auction ===`);
+  console.log(`Product ID: ${req.params.id}`);
+  console.log(`Buyer ID: ${buyerId}`);
+  console.log(`Price: ${price}`);
+  
+  try {
+    const product = dao.bidProduct(req.params.id, buyerId, Number(price));
+    if (!product) {
+      console.log(`❌ bidProduct vratio null`);
+      return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
+    }
+    console.log(`✅ Ponuda uspešno kreirana`);
+    res.json(product);
+  } catch (err) {
+    console.log(`❌ Greška u ruti:`, err.message);
+    res.status(400).json({ message: err.message });
+  }
 });
 
 

@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const Offer = require('../models/Offer');
 const Product = require('../models/Product');
+const Location = require('../models/Location');
 const UserDAO = require('./UserDAO');
 const OfferDAO = require('./OfferDAO');
 
@@ -10,85 +11,148 @@ class ProductDAO {
     this.filePath = path.join(__dirname, '../data/products.txt');
     this.products = {};
     this.offerDAO = new OfferDAO();
+    this.userDAO = new UserDAO();
     this.loadProducts();
   }
 
   loadProducts() {
     if (!fs.existsSync(this.filePath)) return;
-    
-    try {
-        const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
-        console.log(`📁 Čitam ${lines.length} linija iz products.txt`);
-        
-        for (let line of lines) {
-            line = line.trim();
-            if (!line) continue;
-            
-            console.log(`📝 Linija: ${line}`);
-            
-            const parts = line.split(';');
-            console.log(`🔧 Broj delova: ${parts.length}`);
-            
-           
-            if (parts.length >= 16){
-                const id = parts[0];
-                const name = parts[1];
-                const image = parts[2];
-                const description = parts[3];
-                const category = parts[4];
-                const price = parseFloat(parts[5]);
-                const saleType = parts[6];
-                const sellerId = parts[7];
-                const datePosted = parts[8];
-                const offers = parts[9] || "";
-                const status = parts[10];
-                const buyerId = parts[11] || null;  
-               
-                
-                console.log(`✅ ${name}: buyerId="${buyerId}", status="${status}"`);
-                
-                const product = new Product(
-                    id,
-                    name,
-                    image,
-                    description,
-                    category,
-                    price,
-                    saleType,
-                    sellerId,
-                    datePosted,
-                    offers,
-                    status,
-                    buyerId
-                );
-                
-                this.products[id] = product;
-            } else {
-                console.log(`⚠️ Linija ima samo ${parts.length} delova, treba 17`);
-            }
-        }
-        
-        console.log(`📊 Učitano proizvoda: ${Object.keys(this.products).length}`);
-        
-    } catch (error) {
-        console.error('❌ Greška:', error);
+    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+
+      const [
+        id, name, image, description, category, price, saleType, sellerId,
+        createdAt, offersString, status, buyerId, currentBidder,
+        isAuctionActive, rejectionReason, deleted, alreadyReported, location
+      ] = line.split(';');
+
+      if (deleted === "true") continue;
+
+      const offerIds = offersString ? offersString.split('|') : [];
+      const offers = offerIds
+        .map(oid => this.offerDAO.getOffer(oid))
+        .filter(o => o); 
+
+      const product = new Product(
+        id, name, image, description, category, Number(price), saleType, sellerId,
+        createdAt, offers, status, buyerId, currentBidder,
+        isAuctionActive === 'true', rejectionReason, 
+        alreadyReported === 'true', location || null, deleted === 'true'
+      );
+
+      product.currentBidder = currentBidder || null;
+      this.products[id] = product;
     }
   }
 
 
   saveProducts() {
-    const lines = Object.values(this.products).map(p =>
-      [
+    // Učitaj sve proizvode iz fajla (uključujući obrisane)
+    const existingLines = fs.existsSync(this.filePath) 
+      ? fs.readFileSync(this.filePath, 'utf-8').split('\n')
+      : [];
+    
+    // Izdvoji obrisane proizvode koji nisu u memoriji
+    const deletedProducts = existingLines.filter(line => {
+      if (!line.trim()) return false;
+      const parts = line.split(';');
+      const id = parts[0];
+      const deleted = parts[15];
+      // Zadrži liniju ako je proizvod obrisan i nije u memoriji
+      return deleted === 'true' && !this.products[id];
+    });
+    
+    // Snimi aktivne proizvode iz memorije
+    const activeLines = Object.values(this.products).map(p => {
+      // Serijalizuj lokaciju koristeći Location klasu
+      let locationString = "";
+      if (p.location instanceof Location) {
+        locationString = p.location.toFileFormat();
+      }
+      
+      return [
         p.id, p.name, p.image || "", p.description, p.category, p.price, p.saleType,
         p.sellerId, p.createdAt,
         (p.offers || []).map(o => (typeof o === 'string' ? o : o.id)).join('|'),
         p.status, p.buyerId || "", p.currentBidder || "", 
-        p.isAuctionActive, p.rejectionReason || "", p.deleted
-      ].join(';')
-    );
-    fs.writeFileSync(this.filePath, lines.join('\n'));
+        p.isAuctionActive, p.rejectionReason || "", p.deleted, p.alreadyReported || false,
+        locationString
+      ].join(';');
+    });
+    
+    // Spoji aktivne i obrisane proizvode
+    const allLines = [...activeLines, ...deletedProducts];
+    fs.writeFileSync(this.filePath, allLines.join('\n'));
   }
 
+  findAllIncludingDeleted() {
+    // Učitaj sve proizvode uključujući i obrisane
+    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+    const allProducts = [];
+
+    for (let line of lines) {
+      line = line.trim();
+      if (!line) continue;
+
+      const [
+        id, name, image, description, category, price, saleType, sellerId,
+        createdAt, offersString, status, buyerId, currentBidder,
+        isAuctionActive, rejectionReason, deleted, alreadyReported, location
+      ] = line.split(';');
+
+      const offerIds = offersString ? offersString.split('|') : [];
+      const offers = offerIds
+        .map(oid => this.offerDAO.getOffer(oid))
+        .filter(o => o); 
+
+      const product = new Product(
+        id, name, image, description, category, Number(price), saleType, sellerId,
+        createdAt, offers, status, buyerId, currentBidder,
+        isAuctionActive === 'true', rejectionReason, deleted === 'true',
+        alreadyReported === 'true', location || null
+      );
+
+      product.currentBidder = currentBidder || null;
+      allProducts.push(product);
+    }
+
+    return allProducts;
+  }
+
+  setAlreadyReported(productId, value) {
+    console.log(`setAlreadyReported POZVAN: productId=${productId}, value=${value}`);
+    
+    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+    console.log(`Učitano ${lines.length} linija iz fajla`);
+    
+    const updatedLines = lines.map((line, index) => {
+      if (!line.trim()) return line;
+      
+      const parts = line.split(';');
+      if (parts[0] === String(productId)) {
+        console.log(`Pronađena linija ${index} za proizvod ${productId}`);
+        console.log(`Stara vrednost alreadyReported: ${parts[16]}`);
+        // Ažuriraj poslednju kolonu (alreadyReported)
+        parts[16] = value ? 'true' : 'false';
+        console.log(`Nova vrednost alreadyReported: ${parts[16]}`);
+        const updatedLine = parts.join(';');
+        console.log(`Ažurirana linija: ${updatedLine}`);
+        return updatedLine;
+      }
+      return line;
+    });
+    
+    fs.writeFileSync(this.filePath, updatedLines.join('\n'));
+    console.log(`Fajl sačuvan. Proizvod ${productId} postavljen na ${value}`);
+    
+    // Odmah proveri šta je u fajlu
+    const verifyLines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+    const verifyLine = verifyLines.find(line => line.startsWith(productId + ';'));
+    console.log(`Verifikacija - linija proizvoda ${productId} u fajlu:`, verifyLine);
+  }
 
   save(product) {
     const maxId = Math.max(...Object.keys(this.products).map(x => parseInt(x)), 0);
@@ -128,6 +192,9 @@ class ProductDAO {
     p.isAuctionActive = product.isAuctionActive;
     p.rejectionReason = product.rejectionReason;
     p.deleted = product.deleted;
+    p.alreadyReported = product.alreadyReported;
+    p.status = product.status || "Na prodaju";
+    p.location = product.location || null;
 
     this.saveProducts();
 
@@ -188,29 +255,54 @@ class ProductDAO {
   }
 
   bidProduct(productId, buyerId, price) {
+    console.log(`\n=== bidProduct pozvan ===`);
+    console.log(`productId: ${productId}, buyerId: ${buyerId}, price: ${price}`);
+    
     const product = this.findProduct(productId);
-    if (!product || product.saleType !== "AUKCIJA") return null;
-    if (!product.isAuctionActive) return null;
-
-    try {
-      const offer = this.offerDAO.addOffer(buyerId, price);
-      if (!product.offers) product.offers = [];
-        product.offers.push(offer);
-
-     
-      if (!product.price || price > product.price) {
-        product.price = price;
-        product.currentBidder = buyerId;
-        product.currentHighestOffer = price;
-      }
-
-      this.saveProducts();
-      
-      return product;
-    } catch (err) {
-      console.error(err.message);
-      return null;
+    console.log(`Proizvod pronađen:`, product ? `ID ${product.id}, tip ${product.saleType}, aktivan: ${product.isAuctionActive}` : 'NIJE PRONAĐEN');
+    
+    if (!product) {
+      console.log(`❌ Proizvod nije pronađen`);
+      throw new Error("Proizvod nije pronađen");
     }
+    
+    if (product.saleType !== "AUKCIJA") {
+      console.log(`❌ Proizvod nije aukcija, tip: ${product.saleType}`);
+      throw new Error("Proizvod nije na aukciji");
+    }
+    
+    if (!product.isAuctionActive) {
+      console.log(`❌ Aukcija nije aktivna`);
+      throw new Error("Aukcija nije aktivna");
+    }
+
+    // Validacija: nova ponuda mora biti veća od trenutne najviše
+    const currentHighest = product.currentHighestOffer || product.price || 0;
+    console.log(`Trenutna najviša ponuda: ${currentHighest}`);
+    console.log(`Nova ponuda: ${price}`);
+    
+    if (price <= currentHighest) {
+      console.log(`❌ Ponuda je manja ili jednaka trenutnoj najvišoj`);
+      throw new Error(`Ponuda mora biti veća od trenutne najviše ponude (${currentHighest} RSD)`);
+    }
+
+    console.log(`✅ Ponuda je validna, dodajem...`);
+
+    const buyer = this.userDAO.getUser(buyerId);
+    const buyerName = buyer ? `${buyer.firstName} ${buyer.lastName}`.trim() || buyer.username : 'Nepoznat';
+    
+    const offer = this.offerDAO.addOffer(buyerId, price, buyerName);
+    if (!product.offers) product.offers = [];
+    product.offers.push(offer);
+
+    product.price = price;
+    product.currentBidder = buyerId;
+    product.currentHighestOffer = price;
+
+    this.saveProducts();
+    
+    console.log(`✅ Ponuda uspešno dodata, proizvod sačuvan`);
+    return product;
   }
 
 
