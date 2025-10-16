@@ -17,36 +17,6 @@ class ProductDAO {
 
   loadProducts() {
     if (!fs.existsSync(this.filePath)) return;
-<<<<<<< HEAD
-    const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
-
-    for (let line of lines) {
-      line = line.trim();
-      if (!line) continue;
-
-      const [
-        id, name, image, description, category, price, saleType, sellerId,
-        createdAt, offersString, status, buyerId, currentBidder,
-        isAuctionActive, rejectionReason, deleted, alreadyReported, location
-      ] = line.split(';');
-
-      if (deleted === "true") continue;
-
-      const offerIds = offersString ? offersString.split('|') : [];
-      const offers = offerIds
-        .map(oid => this.offerDAO.getOffer(oid))
-        .filter(o => o); 
-
-      const product = new Product(
-        id, name, image, description, category, Number(price), saleType, sellerId,
-        createdAt, offers, status, buyerId, currentBidder,
-        isAuctionActive === 'true', rejectionReason, 
-        alreadyReported === 'true', location || null, deleted === 'true'
-      );
-
-      product.currentBidder = currentBidder || null;
-      this.products[id] = product;
-=======
     
     try {
         const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
@@ -56,13 +26,9 @@ class ProductDAO {
             line = line.trim();
             if (!line) continue;
             
-          
-            
             const parts = line.split(';');
           
-            
-           
-            if (parts.length >= 16){
+            if (parts.length >= 12){
                 const id = parts[0];
                 const name = parts[1];
                 const image = parts[2];
@@ -72,12 +38,24 @@ class ProductDAO {
                 const saleType = parts[6];
                 const sellerId = parts[7];
                 const datePosted = parts[8];
-                const offers = parts[9] || "";
+                const offersString = parts[9] || "";
                 const status = parts[10];
-                const buyerId = parts[11] || null;  
+                const buyerId = parts[11] || null;
+                const currentBidder = parts[12] || null;
+                const isAuctionActive = parts[13] === 'true';
+                const rejectionReason = parts[14] || null;
+                const deleted = parts[15] === 'true';
+                const alreadyReported = parts[16] === 'true';
+                const location = parts[17] || null;
+                
                
+                const offerIds = offersString ? offersString.split('|').filter(id => id.trim()) : [];
+                const offers = offerIds
+                  .map(oid => this.offerDAO.getOffer(oid))
+                  .filter(o => o);
                 
              
+                if (deleted) continue;
                 
                 const product = new Product(
                     id,
@@ -91,43 +69,44 @@ class ProductDAO {
                     datePosted,
                     offers,
                     status,
-                    buyerId
+                    buyerId,
+                    currentBidder,
+                    isAuctionActive,
+                    rejectionReason,
+                    alreadyReported,
+                    location,
+                    deleted
                 );
                 
                 this.products[id] = product;
-            } else {
-               
             }
         }
         
-       
-        
     } catch (error) {
         console.error('❌ Greška:', error);
->>>>>>> admin
     }
   }
 
 
   saveProducts() {
-    // Učitaj sve proizvode iz fajla (uključujući obrisane)
+   
     const existingLines = fs.existsSync(this.filePath) 
       ? fs.readFileSync(this.filePath, 'utf-8').split('\n')
       : [];
     
-    // Izdvoji obrisane proizvode koji nisu u memoriji
+   
     const deletedProducts = existingLines.filter(line => {
       if (!line.trim()) return false;
       const parts = line.split(';');
       const id = parts[0];
       const deleted = parts[15];
-      // Zadrži liniju ako je proizvod obrisan i nije u memoriji
+     
       return deleted === 'true' && !this.products[id];
     });
     
-    // Snimi aktivne proizvode iz memorije
+   
     const activeLines = Object.values(this.products).map(p => {
-      // Serijalizuj lokaciju koristeći Location klasu
+   
       let locationString = "";
       if (p.location instanceof Location) {
         locationString = p.location.toFileFormat();
@@ -143,13 +122,13 @@ class ProductDAO {
       ].join(';');
     });
     
-    // Spoji aktivne i obrisane proizvode
+   
     const allLines = [...activeLines, ...deletedProducts];
     fs.writeFileSync(this.filePath, allLines.join('\n'));
   }
 
   findAllIncludingDeleted() {
-    // Učitaj sve proizvode uključujući i obrisane
+   
     const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
     const allProducts = [];
 
@@ -195,7 +174,7 @@ class ProductDAO {
       if (parts[0] === String(productId)) {
         console.log(`Pronađena linija ${index} za proizvod ${productId}`);
         console.log(`Stara vrednost alreadyReported: ${parts[16]}`);
-        // Ažuriraj poslednju kolonu (alreadyReported)
+    
         parts[16] = value ? 'true' : 'false';
         console.log(`Nova vrednost alreadyReported: ${parts[16]}`);
         const updatedLine = parts.join(';');
@@ -208,7 +187,7 @@ class ProductDAO {
     fs.writeFileSync(this.filePath, updatedLines.join('\n'));
     console.log(`Fajl sačuvan. Proizvod ${productId} postavljen na ${value}`);
     
-    // Odmah proveri šta je u fajlu
+ 
     const verifyLines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
     const verifyLine = verifyLines.find(line => line.startsWith(productId + ';'));
     console.log(`Verifikacija - linija proizvoda ${productId} u fajlu:`, verifyLine);
