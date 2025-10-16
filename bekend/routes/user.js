@@ -5,6 +5,47 @@ const dao = new UserDAO();
 const fs = require('fs');
 const path = require('path');
 
+// GET /user/suspicious - Dobija sumnjive korisnike (više od 5 otkazivanja u poslednjih 30 dana)
+// MORA BITI PRE /:id ruta da Express ne misli da je 'suspicious' parametar
+router.get('/suspicious', (req, res) => {
+  try {
+    const OfferDAO = require('../dao/OfferDAO');
+    const offerDAO = new OfferDAO();
+    
+    const allUsers = Object.values(dao.users).filter(user => user.role === 'KUPAC');
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    const suspiciousUsers = allUsers.map(user => {
+      const userOffers = Object.values(offerDAO.offers).filter(offer => 
+        offer.buyerId === user.id && 
+        offer.status === 'OTKAZANO' &&
+        new Date(offer.createdAt) >= thirtyDaysAgo
+      );
+      
+      const cancellationsLast30Days = userOffers.length;
+      
+      if (cancellationsLast30Days > 5) {
+        const sortedOffers = userOffers.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const lastCancellationDate = sortedOffers.length > 0 ? sortedOffers[0].createdAt : null;
+        
+        const { password, ...userWithoutPassword } = user;
+        return {
+          ...userWithoutPassword,
+          cancellationsLast30Days,
+          lastCancellationDate
+        };
+      }
+      return null;
+    }).filter(user => user !== null);
+    
+    res.json(suspiciousUsers);
+  } catch (error) {
+    console.error('Error getting suspicious users:', error);
+    res.status(500).json({ message: "Greška pri dobijanju sumnjivих korisnika" });
+  }
+});
+
 router.get('/', (req, res) => {
   try {
     const users = Object.values(dao.users).map(user => {
@@ -26,7 +67,10 @@ router.post('/login', (req, res) => {
   if (user) {
    
     if (user.blocked) {
-      return res.status(403).json({ message: "Vaš nalog je blokiran. Kontaktirajte administratora." });
+      return res.status(403).json({ 
+        message: "Vaš nalog je blokiran i ne možete se ulogovati. Kontaktirajte administratora.",
+        blocked: true
+      });
     }
     res.json(user); 
   } else {
@@ -134,6 +178,28 @@ router.get('/:id', (req, res) => {
   }
 });
 
+// Blokiranje/odblokiranje korisnika
+router.put('/:id/block', (req, res) => {
+  try {
+    const { id } = req.params;
+    const { blocked } = req.body;
+    
+    const user = dao.getUser(id);
+    if (!user) {
+      return res.status(404).json({ message: "Korisnik nije pronađen" });
+    }
+    
+    user.blocked = blocked;
+    dao.saveUsers();
+    
+    const { password, ...userWithoutPassword } = user;
+    res.json(userWithoutPassword);
+  } catch (error) {
+    console.error('Error blocking user:', error);
+    res.status(500).json({ message: "Greška pri blokiranju korisnika" });
+  }
+});
+
 router.put('/:id/basic', (req, res) => {
   try {
     const { id } = req.params;
@@ -211,7 +277,7 @@ router.put('/:id/secure', (req, res) => {
   }
 });
 
-// Ruta za blokiranje/odblokiranje korisnika (samo za administratora)
+
 router.put('/:id/block', (req, res) => {
   try {
     const { id } = req.params;
@@ -222,7 +288,7 @@ router.put('/:id/block', (req, res) => {
       return res.status(404).json({ message: "Korisnik nije pronađen" });
     }
     
-    // Sprečavanje blokiranja administratora
+   
     if (user.role === 'ADMINISTRATOR') {
       return res.status(403).json({ message: "Ne možete blokirati administratora" });
     }

@@ -31,6 +31,7 @@ export default function AdminReviewsPage() {
   const [editingReview, setEditingReview] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [users, setUsers] = useState([]);
+  const [filterType, setFilterType] = useState("SVE");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -70,15 +71,24 @@ export default function AdminReviewsPage() {
   useEffect(() => {
     let filtered = reviews;
 
+  
+    if (filterType === "PRODAVAC") {
+      filtered = filtered.filter(review => review.tipRecenzije === "PRODAVAC");
+    } else if (filterType === "KUPAC") {
+      filtered = filtered.filter(review => review.tipRecenzije === "KUPAC");
+    }
+
+   
     if (reviewSearchTerm) {
-      filtered = filtered.filter(review => 
-        review.komentar?.toLowerCase().includes(reviewSearchTerm.toLowerCase()) ||
-        review.id?.toString().includes(reviewSearchTerm)
-      );
+      filtered = filtered.filter(review => {
+        const user = users.find(u => u.id === review.korisnikDobioRecenziju);
+        const username = user ? user.username : `ID: ${review.korisnikDobioRecenziju}`;
+        return username.toLowerCase().includes(reviewSearchTerm.toLowerCase());
+      });
     }
 
     setFilteredReviews(filtered);
-  }, [reviewSearchTerm, reviews]);
+  }, [reviewSearchTerm, reviews, filterType, users]);
 
   const handleEditReview = (review) => {
     setEditingReview({
@@ -167,6 +177,13 @@ export default function AdminReviewsPage() {
           >
             Recenzije
           </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/suspicious")}
+          >
+            Sumnjivi korisnici
+          </button>
         </div>
 
         <div className="header-right">
@@ -183,10 +200,31 @@ export default function AdminReviewsPage() {
         <h1 className="admin-title">Upravljanje recenzijama</h1>
 
         <div className="reviews-controls">
+          <div className="filter-buttons">
+            <button
+              className={`filter-btn ${filterType === "SVE" ? "active" : ""}`}
+              onClick={() => setFilterType("SVE")}
+            >
+              Sve recenzije
+            </button>
+            <button
+              className={`filter-btn ${filterType === "PRODAVAC" ? "active" : ""}`}
+              onClick={() => setFilterType("PRODAVAC")}
+            >
+              Prodavci
+            </button>
+            <button
+              className={`filter-btn ${filterType === "KUPAC" ? "active" : ""}`}
+              onClick={() => setFilterType("KUPAC")}
+            >
+              Kupci
+            </button>
+          </div>
+          
           <input
             type="text"
             className="search-input"
-            placeholder="Pretraži recenzije po komentaru ili ID-u..."
+            placeholder="Pretraži po imenu korisnika..."
             value={reviewSearchTerm}
             onChange={(e) => setReviewSearchTerm(e.target.value)}
           />
@@ -207,102 +245,103 @@ export default function AdminReviewsPage() {
           </div>
         </div>
 
-        <div className="reviews-table-container">
+        <div className="reviews-container">
           <h2>Sve recenzije ({filteredReviews.length})</h2>
           
           {filteredReviews.length === 0 ? (
             <p className="no-data">Nema recenzija za prikaz</p>
           ) : (
-            <table className="reviews-table">
-              <thead>
-                <tr>
-                  <th>Korisničko ime</th>
-                  <th>Ocena</th>
-                  <th>Komentar</th>
-                  <th>Tip</th>
-                  <th>Datum</th>
-                  <th>Akcije</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredReviews.map((review) => (
-                  <tr key={review.id}>
-                    <td>
-                      <strong>{getUsernameById(review.korisnikDobioRecenziju)}</strong>
-                    </td>
-                    <td>
-                      {editingReview?.id === review.id ? (
-                        <input
-                          type="number"
-                          min="1"
-                          max="5"
-                          className="edit-input-small"
-                          value={editingReview.ocena}
-                          onChange={(e) => setEditingReview({
-                            ...editingReview,
-                            ocena: parseInt(e.target.value) || 1
-                          })}
-                        />
-                      ) : (
-                        <span className="review-stars">
-                          {renderStars(review.ocena)} ({review.ocena}/5)
+            <div className="reviews-grid">
+              {filteredReviews.map((review) => (
+                <div key={review.id} className="review-card">
+                  <div className="review-header">
+                    <div className="review-user-info">
+                      <div className="user-avatar">
+                        {getUsernameById(review.korisnikDobioRecenziju).charAt(0).toUpperCase()}
+                      </div>
+                      <div className="user-details">
+                        <h3 className="username">{getUsernameById(review.korisnikDobioRecenziju)}</h3>
+                        <span className={`type-badge ${review.tipRecenzije?.toLowerCase()}`}>
+                          {review.tipRecenzije}
                         </span>
-                      )}
-                    </td>
-                    <td>
-                      {editingReview?.id === review.id ? (
-                        <textarea
-                          className="edit-textarea"
-                          value={editingReview.komentar}
-                          onChange={(e) => setEditingReview({
-                            ...editingReview,
-                            komentar: e.target.value
-                          })}
-                          rows="2"
-                        />
-                      ) : (
-                        <span className="review-comment">
-                          {review.komentar || "(Bez komentara)"}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <span className={`type-badge ${review.tipRecenzije?.toLowerCase()}`}>
-                        {review.tipRecenzije}
+                      </div>
+                    </div>
+                    <div className="review-date">
+                      {new Date(review.datumRecenzije).toLocaleDateString('sr-RS')}
+                    </div>
+                  </div>
+
+                  <div className="review-rating">
+                    <span className="rating-label">Ocena:</span>
+                    {editingReview?.id === review.id ? (
+                      <input
+                        type="number"
+                        min="1"
+                        max="5"
+                        className="edit-input-rating"
+                        value={editingReview.ocena}
+                        onChange={(e) => setEditingReview({
+                          ...editingReview,
+                          ocena: parseInt(e.target.value) || 1
+                        })}
+                      />
+                    ) : (
+                      <span className="review-stars">
+                        {renderStars(review.ocena)} <span className="rating-number">({review.ocena}/5)</span>
                       </span>
-                    </td>
-                    <td>{new Date(review.datumRecenzije).toLocaleDateString('sr-RS')}</td>
-                    <td>
-                      {editingReview?.id === review.id ? (
-                        <div className="edit-actions">
-                          <button className="save-btn" onClick={handleSaveReview}>
-                            Sačuvaj
-                          </button>
-                          <button className="cancel-btn" onClick={handleCancelEdit}>
-                            Otkaži
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="review-actions">
-                          <button 
-                            className="edit-btn"
-                            onClick={() => handleEditReview(review)}
-                          >
-                            Izmeni
-                          </button>
-                          <button 
-                            className="delete-btn"
-                            onClick={() => handleDeleteReview(review.id)}
-                          >
-                            Obriši
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    )}
+                  </div>
+
+                  <div className="review-comment-section">
+                    <span className="comment-label">Komentar:</span>
+                    {editingReview?.id === review.id ? (
+                      <textarea
+                        className="edit-textarea"
+                        value={editingReview.komentar}
+                        onChange={(e) => setEditingReview({
+                          ...editingReview,
+                          komentar: e.target.value
+                        })}
+                        rows="4"
+                        placeholder="Unesite komentar..."
+                      />
+                    ) : (
+                      <p className="review-comment-text">
+                        {review.komentar || "(Bez komentara)"}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="review-actions">
+                    {editingReview?.id === review.id ? (
+                      <>
+                        <button className="save-btn" onClick={handleSaveReview}>
+                          ✓ Sačuvaj
+                        </button>
+                        <button className="cancel-btn" onClick={handleCancelEdit}>
+                          ✕ Otkaži
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button 
+                          className="edit-btn"
+                          onClick={() => handleEditReview(review)}
+                        >
+                          ✏️ Izmeni
+                        </button>
+                        <button 
+                          className="delete-btn"
+                          onClick={() => handleDeleteReview(review.id)}
+                        >
+                          🗑️ Obriši
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </div>

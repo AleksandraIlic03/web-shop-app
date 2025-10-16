@@ -17,20 +17,22 @@ class OfferDAO {
       line = line.trim();
       if (!line) continue;
 
-      const [id, buyerId, price, buyerName, dateCreated] = line.split(';');
+      const [id, buyerId, price, buyerName, dateCreated, status, createdAt] = line.split(';');
       this.offers[id] = new Offer(
         id, 
         Number(price), 
         buyerId, 
         buyerName || null,
-        dateCreated || new Date().toISOString()
+        dateCreated || new Date().toISOString(),
+        status || 'PENDING',
+        createdAt || new Date().toISOString()
       );
     }
   }
 
   saveOffers() {
     const lines = Object.values(this.offers).map(o =>
-      [o.id, o.buyerId, o.price, o.buyerName || '', o.dateCreated || new Date().toISOString()].join(';')
+      [o.id, o.buyerId, o.price, o.buyerName || '', o.dateCreated || new Date().toISOString(), o.status || 'PENDING', o.createdAt || new Date().toISOString()].join(';')
     );
     fs.writeFileSync(this.filePath, lines.join('\n'));
   }
@@ -54,6 +56,15 @@ class OfferDAO {
 
   getAllOffers() {
     return Object.values(this.offers);
+  }
+
+  updateOfferStatus(id, status) {
+    const offer = this.offers[id];
+    if (!offer) return null;
+    
+    offer.status = status;
+    this.saveOffers();
+    return offer;
   }
 }
 

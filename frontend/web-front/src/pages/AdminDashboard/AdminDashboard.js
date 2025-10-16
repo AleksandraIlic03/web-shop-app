@@ -51,7 +51,8 @@ export default function AdminDashboard() {
       const response = await axios.get("http://localhost:3000/user");
       const allUsers = response.data;
       
-     
+      // VAŽNO: Administratori se NE prikazuju u listi jer NE MOGU biti blokirani
+      // Samo registrovani korisnici (Kupci i Prodavci) mogu biti blokirani
       const nonAdminUsers = allUsers.filter(user => user.role !== "ADMINISTRATOR");
       setUsers(nonAdminUsers);
       setFilteredUsers(nonAdminUsers);
@@ -61,18 +62,34 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleBlockToggle = async (userId, currentBlockedStatus) => {
+  const handleBlockToggle = async (userId, currentBlockedStatus, userRole) => {
+    // Dodatna zaštita - ne dozvoljavamo blokiranje administratora
+    if (userRole === "ADMINISTRATOR") {
+      alert("Ne možete blokirati administratora!");
+      return;
+    }
+
+    const action = currentBlockedStatus ? "odblokirate" : "blokirate";
+    if (!window.confirm(`Da li ste sigurni da želite da ${action} ovog korisnika?`)) {
+      return;
+    }
+
     try {
       const newBlockedStatus = !currentBlockedStatus;
       await axios.put(`http://localhost:3000/user/${userId}/block`, {
         blocked: newBlockedStatus
       });
       
-      alert(newBlockedStatus ? "Korisnik je blokiran" : "Korisnik je odblokiran");
+      alert(newBlockedStatus ? "Korisnik je uspešno blokiran!" : "Korisnik je uspešno odblokiran!");
       loadUsers(); 
     } catch (error) {
       console.error("Greška pri blokiranju korisnika:", error);
-      alert("Greška pri blokiranju/odblokiranju korisnika");
+      
+      if (error.response?.status === 403) {
+        alert("Ne možete blokirati administratora!");
+      } else {
+        alert("Greška pri blokiranju/odblokiranju korisnika");
+      }
     }
   };
 
@@ -82,7 +99,12 @@ export default function AdminDashboard() {
 
    
     if (filterRole !== "ALL") {
-      filtered = filtered.filter(user => user.role === filterRole);
+      if (filterRole === "BLOCKED") {
+        // Poseban filter za blokirane korisnike
+        filtered = filtered.filter(user => user.blocked === true);
+      } else {
+        filtered = filtered.filter(user => user.role === filterRole);
+      }
     }
 
     
@@ -126,6 +148,13 @@ export default function AdminDashboard() {
           >
             Recenzije
           </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/suspicious")}
+          >
+            Sumnjivi korisnici
+          </button>
         </div>
 
         <div className="header-right">
@@ -140,6 +169,7 @@ export default function AdminDashboard() {
 
       <div className="admin-content">
         <h1 className="admin-title">Administrator Panel</h1>
+        <p className="subtitle">Upravljanje registrovanim korisnicima (Kupci i Prodavci). Administratori ne mogu biti blokirani.</p>
 
         <div className="admin-controls">
         <div className="filter-section">
@@ -148,6 +178,7 @@ export default function AdminDashboard() {
             <option value="ALL">Svi korisnici</option>
             <option value="KUPAC">Kupci</option>
             <option value="PRODAVAC">Prodavci</option>
+            <option value="BLOCKED">🚫 Samo blokirani</option>
           </select>
         </div>
 
@@ -190,7 +221,6 @@ export default function AdminDashboard() {
           <table className="users-table">
             <thead>
               <tr>
-                <th>ID</th>
                 <th>Korisničko ime</th>
                 <th>Ime i prezime</th>
                 <th>Email</th>
@@ -204,7 +234,6 @@ export default function AdminDashboard() {
             <tbody>
               {filteredUsers.map(user => (
                 <tr key={user.id} className={user.blocked ? "blocked-user" : ""}>
-                  <td>{user.id}</td>
                   <td>
                     <strong>@{user.username}</strong>
                   </td>
@@ -229,13 +258,13 @@ export default function AdminDashboard() {
                   </td>
                   <td>
                     <span className={`status-badge ${user.blocked ? "blocked" : "active"}`}>
-                      {user.blocked ? "Blokiran" : "Aktivan"}
+                      {user.blocked ? "🚫 Blokiran" : "✅ Aktivan"}
                     </span>
                   </td>
                   <td>
                     <button
                       className={`action-btn ${user.blocked ? "unblock-btn" : "block-btn"}`}
-                      onClick={() => handleBlockToggle(user.id, user.blocked)}
+                      onClick={() => handleBlockToggle(user.id, user.blocked, user.role)}
                     >
                       {user.blocked ? "Odblokiraj" : "Blokiraj"}
                     </button>

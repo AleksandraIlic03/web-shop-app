@@ -8,6 +8,7 @@ const reviewsRouter = require('./routes/reviews');
 const offerRouter = require('./routes/offer');
 const reportRoutes = require('./routes/reportRoutes');
 const categoryRoutes = require('./routes/categories');
+const checkUserBlocked = require('./middleware/checkUserBlocked');
 const multer = require('multer');
 const path = require('path');
 
@@ -62,6 +63,9 @@ const storage = multer.diskStorage({
       res.status(500).json({ success: false, message: error.message });
     }
   });
+
+// Middleware za proveru blokiranih korisnika (primenjuje se na sve rute osim login/register)
+app.use(checkUserBlocked);
 
 // REGISTRUJ RUTE
 app.use('/products', productsRouter);

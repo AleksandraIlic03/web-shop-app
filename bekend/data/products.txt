@@ -5,6 +5,6 @@
 5;Porshe;/data/imagesOfProducts/product-1760574983139-50111944.jpeg;Roze Automobil marke Porshe;Automobili;10000;FIKSNA;3;16/10/2025;;Obrada;5;;true;;false;false;44.80398545829675|20.45542407132816|Sarajevska 29|Belgrade|11102
 6;Sofa Amelia;/data/imagesOfProducts/product-1760576059727-434263225.jpg;Sofa u zelenoj boji;Nameštaj;150000;AUKCIJA;3;16/10/2025;;U prodaji;5;5;false;;false;false;44.80842291582209|20.455266268736764|Savski trg|Belgrade|11102
 7;nestoAukcija;;kldnlkds;Knjige;1300;AUKCIJA;3;16/10/2025;3|4|5;Obrada;1;1;false;;false;false;44.79453315069736|20.452771756308465|Прокупачка|Belgrade|11102
-8;aukcija3;;aukcija3;Automobili;120;AUKCIJA;3;16/10/2025;6|7;Prodato;5;5;false;;true;false;44.82474982153781|20.503949920474586|Кеј на Ади Хуји|Belgrade|11060
 9;Aukcija1;;Aukcija1;Sport;130;AUKCIJA;3;16/10/2025;8|9;Obrada;1;1;false;;false;false;44.79761638116008|20.4432710411603|Луке Ћеловића Требињца|Belgrade|11102
-10;Fiksna1;;Fiksna1;Dekoracija;199;FIKSNA;3;16/10/2025;;Prodato;5;;true;;true;false;44.78358907878152|20.467708997835885|Лепеничка 6|Belgrade|11040
+10;aa;/data/imagesOfProducts/product-1760628421391-577071855.jpeg;aa;Knjige;1232;FIKSNA;3;10/16/2025;;Na prodaju;;;true;;false;false;44.79269476454016|20.45454914742064|Zoran Žunković|Belgrade|11111
+8;aukcija3;;aukcija3;Automobili;120;AUKCIJA;3;16/10/2025;6|7;Prodato;5;5;false;;true;false;44.82474982153781|20.503949920474586|Кеј на Ади Хуји|Belgrade|11060
