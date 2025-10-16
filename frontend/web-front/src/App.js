@@ -18,6 +18,7 @@ import SoldProductsPage from './pages/SoldProductsPage/SoldProductsPage';
 import MyReviewsPage from './pages/MyReviewsPage/MyReviewsPage';
 import MySellerReviewsPage from './pages/MySellerReviewsPage/MySellerReviewsPage';
 import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
+import AdminReviewsPage from './pages/AdminReviewsPage/AdminReviewsPage';
 import "./App.css";
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
           <Route path="/my-reviews" element={<MyReviewsPage />} />
           <Route path="/my-seller-reviews" element={<MySellerReviewsPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
 
         </Routes>
       </HashRouter>

@@ -114,10 +114,17 @@ export default function AdminDashboard() {
           <span className="logo-text">WebShop</span>
           
           <button
-            className="nav-button home-button"
+            className="nav-button"
             onClick={handleLogout}
           >
             Home
+          </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reviews")}
+          >
+            Recenzije
           </button>
         </div>
 

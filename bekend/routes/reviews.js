@@ -7,7 +7,7 @@ const router = express.Router();
 const reviewDAO = new ReviewDAO();
 const userDAO = new UserDAO();
 
-
+// Jednostavan middleware
 const authenticateUser = (req, res, next) => {
     try {
         const userData = req.headers['x-user-data'];
@@ -15,7 +15,7 @@ const authenticateUser = (req, res, next) => {
             return res.status(401).json({ error: 'Korisničke podatke su potrebni' });
         }
         req.user = JSON.parse(userData);
-       
+        console.log('Authenticated user:', req.user);
         next();
     } catch (error) {
         console.error('Auth error:', error);
@@ -26,51 +26,20 @@ const authenticateUser = (req, res, next) => {
 // POST /reviews - Kreiranje recenzije
 router.post('/', authenticateUser, (req, res) => {
     try {
-       
+        console.log('=== REVIEW REQUEST ===');
+        console.log('Body:', req.body);
+        console.log('User:', req.user);
 
-        const { rating, comment, reviewedUserId, productId, reviewType } = req.body;
+        const { rating, comment, reviewedUserId, productId } = req.body;
         const korisnikDaoRecenziju = req.user.id;
 
-       
+        // Validacija
         if (!rating || rating < 1 || rating > 5) {
             return res.status(400).json({ error: 'Ocena mora biti između 1 i 5' });
         }
 
         if (!reviewedUserId || !productId) {
             return res.status(400).json({ error: 'Nedostaju obavezni podaci' });
-        }
-
-       
-        if (reviewDAO.hasUserReviewedProduct(korisnikDaoRecenziju, productId)) {
-            return res.status(400).json({ 
-                error: 'Već ste ostavili recenziju za ovaj proizvod' 
-            });
-        }
-
-       
-        let canReview = false;
-        const actualReviewType = reviewType || 'PRODAVAC';
-        
-      
-        
-        if (actualReviewType === 'PRODAVAC') {
-          
-            canReview = reviewDAO.canUserReviewSeller(korisnikDaoRecenziju, reviewedUserId, productId);
-            console.log('Can buyer review seller?', canReview);
-            if (!canReview) {
-                return res.status(403).json({ 
-                    error: 'Možete oceniti samo prodavce od kojih ste kupili proizvod (status mora biti "Prodato")' 
-                });
-            }
-        } else if (actualReviewType === 'KUPAC') {
-           
-            canReview = reviewDAO.canSellerReviewBuyer(korisnikDaoRecenziju, reviewedUserId, productId);
-            console.log('Can seller review buyer?', canReview);
-            if (!canReview) {
-                return res.status(403).json({ 
-                    error: 'Možete oceniti samo kupce kojima ste prodali proizvod (status mora biti "Prodato")' 
-                });
-            }
         }
 
         const review = new Review(
@@ -80,7 +49,7 @@ router.post('/', authenticateUser, (req, res) => {
             korisnikDaoRecenziju,
             reviewedUserId,
             productId,
-            actualReviewType
+            'PRODAVAC'
         );
 
         console.log('Creating review:', review);
@@ -88,8 +57,8 @@ router.post('/', authenticateUser, (req, res) => {
         const savedReview = reviewDAO.addReview(review);
         console.log('Saved review:', savedReview);
 
-       
-        updateUserAverageRating(reviewedUserId);
+        // Ažurira prosečnu ocenu
+        updateSellerAverageRating(reviewedUserId);
 
         res.status(201).json({ 
             message: 'Recenzija je uspešno kreirana',
@@ -111,42 +80,88 @@ router.get('/seller/:sellerId', (req, res) => {
     }
 });
 
-// GET /reviews/buyer/:buyerId - Dobija sve recenzije koje je ostavio kupac
-router.get('/buyer/:buyerId', (req, res) => {
+function updateSellerAverageRating(sellerId) {
     try {
-        const reviews = Object.values(reviewDAO.reviews).filter(review => 
-            review.korisnikDaoRecenziju === req.params.buyerId
-        );
-        res.json(reviews);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// GET /reviews/for-buyer/:buyerId - Dobija recenzije ZA kupca (ocenjivanja od prodavaca)
-router.get('/for-buyer/:buyerId', (req, res) => {
-    try {
-        const reviews = Object.values(reviewDAO.reviews).filter(review => 
-            review.ocenjeniKorisnikId === req.params.buyerId && review.tipOcene === 'KUPAC'
-        );
-        res.json(reviews);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-function updateUserAverageRating(userId) {
-    try {
-        const reviews = reviewDAO.getReviewsForUser(userId);
+        const reviews = reviewDAO.getReviewsForUser(sellerId);
         const totalRating = reviews.reduce((sum, review) => sum + review.ocena, 0);
         const averageRating = reviews.length > 0 ? totalRating / reviews.length : 0;
         
         if (userDAO.updateUserAverageRating) {
-            userDAO.updateUserAverageRating(userId, averageRating, reviews.length);
+            userDAO.updateUserAverageRating(sellerId, averageRating, reviews.length);
         }
     } catch (error) {
-        console.error('Error updating user rating:', error);
+        console.error('Error updating seller rating:', error);
     }
 }
+
+// GET /reviews - Dobija SVE recenzije (za administratora)
+router.get('/', (req, res) => {
+    try {
+        const allReviews = Object.values(reviewDAO.reviews);
+        res.json(allReviews);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// PUT /reviews/:id - Ažuriranje recenzije (za administratora)
+router.put('/:id', (req, res) => {
+    try {
+        const { ocena, komentar } = req.body;
+        const reviewId = parseInt(req.params.id);
+
+        const review = reviewDAO.reviews[reviewId];
+        if (!review) {
+            return res.status(404).json({ error: 'Recenzija nije pronađena' });
+        }
+
+        // Validacija
+        if (ocena && (ocena < 1 || ocena > 5)) {
+            return res.status(400).json({ error: 'Ocena mora biti između 1 i 5' });
+        }
+
+        // Ažuriranje
+        if (ocena !== undefined) review.ocena = ocena;
+        if (komentar !== undefined) review.komentar = komentar;
+
+        reviewDAO.saveReviews();
+
+        // Ažuriranje prosečne ocene korisnika
+        updateSellerAverageRating(review.korisnikDobioRecenziju);
+
+        res.json({ 
+            message: 'Recenzija je uspešno ažurirana',
+            review: review 
+        });
+    } catch (error) {
+        console.error('Error updating review:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// DELETE /reviews/:id - Brisanje recenzije (za administratora)
+router.delete('/:id', (req, res) => {
+    try {
+        const reviewId = parseInt(req.params.id);
+        const review = reviewDAO.reviews[reviewId];
+        
+        if (!review) {
+            return res.status(404).json({ error: 'Recenzija nije pronađena' });
+        }
+
+        const userId = review.korisnikDobioRecenziju;
+        
+        delete reviewDAO.reviews[reviewId];
+        reviewDAO.saveReviews();
+
+        // Ažuriranje prosečne ocene korisnika
+        updateSellerAverageRating(userId);
+
+        res.json({ message: 'Recenzija je uspešno obrisana' });
+    } catch (error) {
+        console.error('Error deleting review:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
 
 module.exports = router;
