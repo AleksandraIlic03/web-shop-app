@@ -6,7 +6,7 @@ import "./SellerProfilePage.css";
 export default function SellerProfilePage() {
   const { sellerId } = useParams();
   const [seller, setSeller] = useState(null);
-  const [reviewsFromBuyers, setReviewsFromBuyers] = useState([]); // Recenzije od kupaca (za prikaz na profilu)
+  const [reviewsFromBuyers, setReviewsFromBuyers] = useState([]); 
   const [buyers, setBuyers] = useState({});
   const [products, setProducts] = useState({});
   const [sellerProducts, setSellerProducts] = useState([]);
@@ -14,27 +14,27 @@ export default function SellerProfilePage() {
 
   const loadSellerAndReviews = useCallback(async () => {
     try {
-      // Učitaj podatke o prodavcu
+   
       const sellerRes = await axios.get(`http://localhost:3000/user/${sellerId}`);
       setSeller(sellerRes.data);
 
-      // Učitaj sve proizvode prodavca
+   
       const allProductsRes = await axios.get("http://localhost:3000/products");
       const sellerProductsList = allProductsRes.data.filter(
         (p) => p.sellerId === sellerId && p.status === "Na prodaju"
       );
       setSellerProducts(sellerProductsList);
 
-      // Učitaj SVE recenzije koje je prodavac dobio od kupaca (javni profil - bez filtera)
+     
       const reviewsRes = await axios.get(`http://localhost:3000/reviews/seller/${sellerId}`);
       setReviewsFromBuyers(reviewsRes.data);
 
-      // Učitaj podatke o svim kupcima koji su ostavili recenzije
+      
       const buyersData = {};
       const productsData = {};
       
       for (const review of reviewsRes.data) {
-        // Učitaj kupca
+       
         if (review.korisnikDaoRecenziju && !buyersData[review.korisnikDaoRecenziju]) {
           try {
             const buyerRes = await axios.get(`http://localhost:3000/user/${review.korisnikDaoRecenziju}`);
@@ -44,7 +44,7 @@ export default function SellerProfilePage() {
           }
         }
         
-        // Učitaj proizvod
+       
         if (review.proizvodId && !productsData[review.proizvodId]) {
           try {
             const productRes = await axios.get(`http://localhost:3000/products/${review.proizvodId}`);
@@ -79,7 +79,7 @@ export default function SellerProfilePage() {
     <div className="seller-profile-page">
       <button 
         className="back-button" 
-        onClick={() => navigate("/users", { state: { activeTab: "sellers" } })}
+        onClick={() => navigate(-1)}
       >
         ← Nazad
       </button>

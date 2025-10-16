@@ -51,8 +51,8 @@ class User {
     if (!userData.password || userData.password.trim() === '') {
       throw new Error('Lozinka je obavezna');
     }
-    if (!userData.role || !['KUPAC', 'PRODAVAC'].includes(userData.role)) {
-      throw new Error('Uloga mora biti KUPAC ili PRODAVAC');
+    if (!userData.role || !['KUPAC', 'PRODAVAC', 'ADMINISTRATOR'].includes(userData.role)) {
+      throw new Error('Uloga mora biti KUPAC, PRODAVAC ili ADMINISTRATOR');
     }
     if (!userData.firstName || userData.firstName.trim() === '') {
       throw new Error('Ime je obavezno');

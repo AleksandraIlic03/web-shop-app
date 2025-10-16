@@ -24,6 +24,10 @@ router.post('/login', (req, res) => {
   const { username, password } = req.body;
   const user = dao.authenticate(username, password);
   if (user) {
+   
+    if (user.blocked) {
+      return res.status(403).json({ message: "Vaš nalog je blokiran. Kontaktirajte administratora." });
+    }
     res.json(user); 
   } else {
     res.status(401).json({ message: "Nepravilno korisničko ime ili lozinka" });
@@ -39,7 +43,8 @@ router.post('/register', (req, res) => {
     }
     
     const validRole = role.toLowerCase() === 'buyer' ? 'KUPAC' : 
-                    role.toLowerCase() === 'seller' ? 'PRODAVAC' : null;
+                    role.toLowerCase() === 'seller' ? 'PRODAVAC' :
+                    role.toLowerCase() === 'admin' ? 'ADMINISTRATOR' : null;
     
     if (!validRole) {
       return res.status(400).json({ message: "Nevalidna uloga korisnika" });
@@ -203,6 +208,31 @@ router.put('/:id/secure', (req, res) => {
     res.json(userWithoutPassword);
   } catch (error) {
     res.status(500).json({ message: `Greška: ${error.message}` });
+  }
+});
+
+// Ruta za blokiranje/odblokiranje korisnika (samo za administratora)
+router.put('/:id/block', (req, res) => {
+  try {
+    const { id } = req.params;
+    const { blocked } = req.body;
+    
+    const user = dao.getUser(id);
+    if (!user) {
+      return res.status(404).json({ message: "Korisnik nije pronađen" });
+    }
+    
+    // Sprečavanje blokiranja administratora
+    if (user.role === 'ADMINISTRATOR') {
+      return res.status(403).json({ message: "Ne možete blokirati administratora" });
+    }
+    
+    const updatedUser = dao.updateUser(id, { blocked });
+    
+    const { password, ...userWithoutPassword } = updatedUser;
+    res.json(userWithoutPassword);
+  } catch (error) {
+    res.status(500).json({ message: "Greška prilikom blokiranja/odblokiranja korisnika" });
   }
 });
 

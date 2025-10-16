@@ -17,6 +17,7 @@ class ProductDAO {
 
   loadProducts() {
     if (!fs.existsSync(this.filePath)) return;
+<<<<<<< HEAD
     const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
 
     for (let line of lines) {
@@ -45,6 +46,65 @@ class ProductDAO {
 
       product.currentBidder = currentBidder || null;
       this.products[id] = product;
+=======
+    
+    try {
+        const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+     
+        
+        for (let line of lines) {
+            line = line.trim();
+            if (!line) continue;
+            
+          
+            
+            const parts = line.split(';');
+          
+            
+           
+            if (parts.length >= 16){
+                const id = parts[0];
+                const name = parts[1];
+                const image = parts[2];
+                const description = parts[3];
+                const category = parts[4];
+                const price = parseFloat(parts[5]);
+                const saleType = parts[6];
+                const sellerId = parts[7];
+                const datePosted = parts[8];
+                const offers = parts[9] || "";
+                const status = parts[10];
+                const buyerId = parts[11] || null;  
+               
+                
+             
+                
+                const product = new Product(
+                    id,
+                    name,
+                    image,
+                    description,
+                    category,
+                    price,
+                    saleType,
+                    sellerId,
+                    datePosted,
+                    offers,
+                    status,
+                    buyerId
+                );
+                
+                this.products[id] = product;
+            } else {
+               
+            }
+        }
+        
+       
+        
+    } catch (error) {
+        console.error('❌ Greška:', error);
+>>>>>>> admin
     }
   }
 
