@@ -55,9 +55,6 @@ class ProductDAO {
                   .map(oid => this.offerDAO.getOffer(oid))
                   .filter(o => o);
                 
-             
-                if (deleted) continue;
-                
                 const product = new Product(
                     id,
                     name,
@@ -74,17 +71,21 @@ class ProductDAO {
                     currentBidder,
                     isAuctionActive,
                     rejectionReason,
-                    alreadyReported,
-                    location,
-                    deleted
+                    alreadyReported,  
+                    location,         
+                    deleted          
                 );
                 
                 this.products[id] = product;
             }
         }
         
+        const totalProducts = Object.keys(this.products).length;
+        const deletedProducts = Object.values(this.products).filter(p => p.deleted).length;
+        console.log(`📦 ProductDAO.loadProducts() - Učitano ${totalProducts} proizvoda (${deletedProducts} obrisanih)`);
+        
     } catch (error) {
-        console.error('❌ Greška:', error);
+        console.error('❌ Greška pri učitavanju proizvoda:', error);
     }
   }
 
@@ -250,7 +251,8 @@ class ProductDAO {
   }
 
   findAll() {
-    return Object.values(this.products);
+    // Ne prikazuj obrisane proizvode
+    return Object.values(this.products).filter(p => !p.deleted);
   }
   
   findProduct(id) {
@@ -457,7 +459,8 @@ class ProductDAO {
   
 
   findAllByStatus(status) {
-    return Object.values(this.products).filter(p => p.status === status);
+    // Ne prikazuj obrisane proizvode
+    return Object.values(this.products).filter(p => p.status === status && !p.deleted);
   }
 
  

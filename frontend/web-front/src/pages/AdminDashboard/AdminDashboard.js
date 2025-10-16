@@ -51,8 +51,6 @@ export default function AdminDashboard() {
       const response = await axios.get("http://localhost:3000/user");
       const allUsers = response.data;
       
-      // VAŽNO: Administratori se NE prikazuju u listi jer NE MOGU biti blokirani
-      // Samo registrovani korisnici (Kupci i Prodavci) mogu biti blokirani
       const nonAdminUsers = allUsers.filter(user => user.role !== "ADMINISTRATOR");
       setUsers(nonAdminUsers);
       setFilteredUsers(nonAdminUsers);
@@ -63,7 +61,6 @@ export default function AdminDashboard() {
   };
 
   const handleBlockToggle = async (userId, currentBlockedStatus, userRole) => {
-    // Dodatna zaštita - ne dozvoljavamo blokiranje administratora
     if (userRole === "ADMINISTRATOR") {
       alert("Ne možete blokirati administratora!");
       return;
@@ -100,7 +97,6 @@ export default function AdminDashboard() {
    
     if (filterRole !== "ALL") {
       if (filterRole === "BLOCKED") {
-        // Poseban filter za blokirane korisnike
         filtered = filtered.filter(user => user.blocked === true);
       } else {
         filtered = filtered.filter(user => user.role === filterRole);
@@ -147,6 +143,13 @@ export default function AdminDashboard() {
             onClick={() => navigate("/admin/reviews")}
           >
             Recenzije
+          </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Prijave korisnika
           </button>
 
           <button

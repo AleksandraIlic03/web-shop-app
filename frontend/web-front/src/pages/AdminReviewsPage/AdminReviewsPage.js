@@ -167,15 +167,22 @@ export default function AdminReviewsPage() {
           
           <button
             className="nav-button"
-            onClick={() => navigate("/admin")}
+            onClick={() => navigate("/admin/dashboard")}
           >
-            Korisnici
+            Dashboard
           </button>
 
           <button
             className="nav-button"
           >
             Recenzije
+          </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Prijave korisnika
           </button>
 
           <button

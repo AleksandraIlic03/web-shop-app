@@ -2,9 +2,9 @@ const nodemailer = require('nodemailer');
 
 class EmailService {
   constructor() {
-    console.log('🔧 Inicijalizacija EmailService...');
-    console.log('   EMAIL_USER:', process.env.EMAIL_USER ? '✅ Pronađen' : '❌ Nije pronađen');
-    console.log('   EMAIL_PASSWORD:', process.env.EMAIL_PASSWORD ? '✅ Pronađen' : '❌ Nije pronađen');
+    console.log('   Inicijalizacija EmailService...');
+    console.log('   EMAIL_USER:', process.env.EMAIL_USER ? 'Pronađen' : 'Nije pronađen');
+    console.log('   EMAIL_PASSWORD:', process.env.EMAIL_PASSWORD ? 'Pronađen' : 'Nije pronađen');
     
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
@@ -14,7 +14,7 @@ class EmailService {
       }
     });
     
-    console.log('✅ EmailService inicijalizovan');
+    console.log('EmailService inicijalizovan');
   }
 
   // Provera da li je email validan
@@ -83,7 +83,6 @@ class EmailService {
 
   // Email za prodavca kada neko ponudi veću cenu na aukciji
   async sendNewBidNotification(sellerEmail, sellerName, productName, newPrice, bidderName) {
-    console.log(`📧 sendNewBidNotification pozvan - seller: ${sellerEmail}`);
     
     if (!this.isValidEmail(sellerEmail)) {
       return;
@@ -227,6 +226,99 @@ class EmailService {
       await this.transporter.sendMail(mailOptions);
     } catch (error) {
       console.error('Error sending auction participant notification email:', error);
+    }
+  }
+
+  // Email za prijavljenog korisnika kada admin prihvati prijavu (korisnik se blokira)
+  async sendReportAcceptedNotification(reportedUserEmail, reportedUserName, reason, reporterName) {
+    console.log(`📧 sendReportAcceptedNotification pozvan - reported user: ${reportedUserEmail}`);
+    
+    if (!this.isValidEmail(reportedUserEmail)) {
+      return;
+    }
+    
+    const mailOptions = {
+      from: process.env.EMAIL_USER || 'webshop@example.com',
+      to: reportedUserEmail,
+      subject: 'Vaš nalog je blokiran - WebShop',
+      html: `
+        <h2>Obaveštenje o blokiranju naloga</h2>
+        <p>Poštovani/a ${reportedUserName},</p>
+        <p>Vaš nalog je blokiran zbog sledeće prijave:</p>
+        <p><strong>Razlog:</strong> ${reason}</p>
+        <p><strong>Prijavio/la:</strong> ${reporterName}</p>
+        <br>
+        <p>Vaši proizvodi su uklonjeni sa platforme.</p>
+        <p>Za više informacija, molimo kontaktirajte podršku.</p>
+        <p>S poštovanjem,<br>WebShop Tim</p>
+      `
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending report accepted notification email:', error);
+    }
+  }
+
+  // Email za korisnika koji je podneo prijavu - prijava prihvaćena
+  async sendReportApprovedNotification(reporterEmail, reporterName, reportedUserName, reason) {
+    
+    if (!this.isValidEmail(reporterEmail)) {
+      console.log(`   ⚠️ Email adresa nije validna ili je test adresa - preskačem slanje`);
+      return;
+    }
+    
+    const mailOptions = {
+      from: process.env.EMAIL_USER || 'webshop@example.com',
+      to: reporterEmail,
+      subject: 'Vaša prijava je prihvaćena - WebShop',
+      html: `
+        <h2>Prijava prihvaćena</h2>
+        <p>Poštovani/a ${reporterName},</p>
+        <p>Vaša prijava protiv korisnika <strong>${reportedUserName}</strong> je prihvaćena.</p>
+        <p><strong>Razlog prijave:</strong> ${reason}</p>
+        <br>
+        <p>Korisnik je blokiran i njegovi proizvodi su uklonjeni.</p>
+        <p>Hvala vam što pomažete da naša platforma bude bezbedna.</p>
+        <p>S poštovanjem,<br>WebShop Tim</p>
+      `
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending report approved notification email:', error);
+    }
+  }
+
+  // Email za korisnika koji je podneo prijavu - prijava odbijena
+  async sendReportRejectedNotification(reporterEmail, reporterName, reportedUserName, reason, rejectionReason) {
+    
+    if (!this.isValidEmail(reporterEmail)) {
+      return;
+    }
+    
+    const mailOptions = {
+      from: process.env.EMAIL_USER || 'webshop@example.com',
+      to: reporterEmail,
+      subject: 'Vaša prijava je odbijena - WebShop',
+      html: `
+        <h2>Prijava odbijena</h2>
+        <p>Poštovani/a ${reporterName},</p>
+        <p>Vaša prijava protiv korisnika <strong>${reportedUserName}</strong> je odbijena.</p>
+        <p><strong>Razlog prijave:</strong> ${reason}</p>
+        <p><strong>Razlog odbijanja:</strong> ${rejectionReason}</p>
+        <br>
+        <p>Ako smatrate da je došlo do greške, molimo kontaktirajte podršku.</p>
+        <p>S poštovanjem,<br>WebShop Tim</p>
+      `
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error('Error sending report rejected notification email:', error);
     }
   }
 }

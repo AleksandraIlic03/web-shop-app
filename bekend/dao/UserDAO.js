@@ -22,6 +22,7 @@ class UserDAO {
   loadUsers() {
     if (!fs.existsSync(this.filePath)) return;
     const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
+    let blockedCount = 0;
     for (let line of lines) {
       line = line.trim();
       if (!line) continue;
@@ -45,6 +46,11 @@ class UserDAO {
         const averageRating = parseFloat(parts[13]) || 0;
         const reviewCount = parseInt(parts[14]) || 0;
         
+        if (blocked === true) {
+          console.log(`📖 UserDAO.loadUsers() - Učitan BLOKIRAN korisnik: ${id} (${username}), parts[12]="${parts[12]}"`);
+          blockedCount++;
+        }
+        
         this.users[id] = new User(
           id, 
           username, 
@@ -64,6 +70,7 @@ class UserDAO {
         );
       }
     }
+    console.log(`📖 UserDAO.loadUsers() - Učitano ${Object.keys(this.users).length} korisnika (${blockedCount} blokiranih)`);
   }
 
   saveProfileImage(userId, imageData) {
@@ -112,11 +119,16 @@ class UserDAO {
         u.reviewCount || 0
       ].join(";");
       
+      if (u.blocked === true) {
+        console.log(`💾 UserDAO.saveUsers() - Čuvam korisnika ${u.id} (${u.username}) sa blocked=${u.blocked}`);
+      }
+      
       return line;
     });
     
     try {
       fs.writeFileSync(this.filePath, lines.join("\n"));
+      console.log(`💾 UserDAO.saveUsers() - Uspešno sačuvano ${lines.length} korisnika u ${this.filePath}`);
     } catch (error) {
     }
   }

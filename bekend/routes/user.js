@@ -5,10 +5,9 @@ const dao = new UserDAO();
 const fs = require('fs');
 const path = require('path');
 
-// GET /user/suspicious - Dobija sumnjive korisnike (više od 5 otkazivanja u poslednjih 30 dana)
-// MORA BITI PRE /:id ruta da Express ne misli da je 'suspicious' parametar
 router.get('/suspicious', (req, res) => {
   try {
+    dao.loadUsers();
     const OfferDAO = require('../dao/OfferDAO');
     const offerDAO = new OfferDAO();
     
@@ -48,6 +47,7 @@ router.get('/suspicious', (req, res) => {
 
 router.get('/', (req, res) => {
   try {
+    dao.loadUsers();
     const users = Object.values(dao.users).map(user => {
       const { password, ...userWithoutPassword } = user;
       if (userWithoutPassword.profileImage && !userWithoutPassword.profileImage.startsWith('http')) {
@@ -63,6 +63,9 @@ router.get('/', (req, res) => {
 
 router.post('/login', (req, res) => {
   const { username, password } = req.body;
+  
+  dao.loadUsers();
+  
   const user = dao.authenticate(username, password);
   if (user) {
    
@@ -159,6 +162,7 @@ router.get('/available-images', (req, res) => {
 
 router.get('/:id', (req, res) => {
   try {
+    dao.loadUsers();
     const { id } = req.params;
     const user = dao.getUser(id);
     

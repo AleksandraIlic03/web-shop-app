@@ -3,6 +3,7 @@ const router = express.Router();
 const ReportDAO = require('../dao/ReportDAO');
 const UserDAO = require('../dao/UserDAO');
 const ProductDAO = require('../dao/ProductDAO');
+const emailService = require('../services/emailService');
 
 const reportDAO = new ReportDAO();
 const userDAO = new UserDAO();
@@ -24,37 +25,26 @@ router.get('/sellers-for-report/:buyerId', (req, res) => {
     const allProducts = productDAO.findAllIncludingDeleted().filter(p => 
       String(p.buyerId) === String(buyerId)
     );
-    console.log(`Ukupno proizvoda za kupca ${buyerId}:`, allProducts.length);
 
     // Filtriraj samo prodane proizvode
     const soldProducts = allProducts.filter(p => p.status === 'Prodato');
-    console.log('Prodati proizvodi:', soldProducts.map(p => ({
-      id: p.id, 
-      name: p.name,
-      sellerId: p.sellerId,
-      status: p.status
-    })));
+    
 
     if (soldProducts.length === 0) {
-      console.log('Nema prodatih proizvoda');
       return res.json([]);
     }
 
-    // Dobavi sve postojeće prijave gde je ovaj kupac podneo prijavu (reportedBy='KUPAC')
     const allReports = reportDAO.getAllReports();
     const buyerReports = allReports.filter(r => 
       String(r.buyerId) === String(buyerId) && 
       r.reportedBy === 'KUPAC'
     );
-    console.log(`Kupac ima ${buyerReports.length} postojećih prijava`);
 
     const sellerIds = [...new Set(soldProducts.map(p => p.sellerId))];
-    console.log('Jedinstveni prodavci (sellerIds):', sellerIds);
 
     const sellers = sellerIds.map(sellerId => {
       const seller = userDAO.getUser(sellerId);
       if (!seller) {
-        console.log(`Prodavac ${sellerId} ne postoji u bazi`);
         return null;
       }
       
@@ -78,11 +68,9 @@ router.get('/sellers-for-report/:buyerId', (req, res) => {
         .filter(p => !p.alreadyReported); 
 
       if (availableProducts.length === 0) {
-        console.log(`Prodavac ${sellerId} NEĆE biti prikazan - svi proizvodi su već prijavljeni`);
         return null;
       }
 
-      console.log(`Prodavac ${sellerId} ĆE biti prikazan sa ${availableProducts.length} proizvoda`);
 
       return {
         id: seller.id,
@@ -92,7 +80,6 @@ router.get('/sellers-for-report/:buyerId', (req, res) => {
       };
     }).filter(seller => seller !== null);
 
-    console.log(`UKUPNO prodavaca koji će biti vraćeni: ${sellers.length}`);
     sellers.forEach(s => console.log(`  - Prodavac ${s.id} (${s.name}) sa ${s.products.length} proizvoda`));
 
     res.json(sellers);
@@ -106,7 +93,6 @@ router.get('/sellers-for-report/:buyerId', (req, res) => {
 router.get('/buyers-for-report/:sellerId', (req, res) => {
   try {
     const sellerId = req.params.sellerId;
-    console.log('=== GET /buyers-for-report za prodavca:', sellerId, '===');
     const seller = userDAO.getUser(sellerId);
 
     if (!seller || seller.role !== 'PRODAVAC') {
@@ -117,19 +103,12 @@ router.get('/buyers-for-report/:sellerId', (req, res) => {
     const allProducts = productDAO.findAllIncludingDeleted().filter(p => 
       String(p.sellerId) === String(sellerId)
     );
-    console.log(`Ukupno proizvoda za prodavca ${sellerId}:`, allProducts.length);
 
     // Filtriraj samo prodane proizvode SA buyerId
     const soldProducts = allProducts.filter(p => p.status === 'Prodato' && p.buyerId);
-    console.log('Prodati proizvodi:', soldProducts.map(p => ({
-      id: p.id, 
-      name: p.name, 
-      buyerId: p.buyerId,
-      status: p.status
-    })));
+    
 
     if (soldProducts.length === 0) {
-      console.log('Nema prodatih proizvoda');
       return res.json([]);
     }
 
@@ -138,15 +117,12 @@ router.get('/buyers-for-report/:sellerId', (req, res) => {
       String(r.sellerId) === String(sellerId) && 
       r.reportedBy === 'PRODAVAC'
     );
-    console.log(`Prodavac ima ${sellerReports.length} postojećih prijava`);
 
     const buyerIds = [...new Set(soldProducts.map(p => p.buyerId))];
-    console.log('Jedinstveni kupci (buyerIds):', buyerIds);
 
     const buyers = buyerIds.map(buyerId => {
       const buyer = userDAO.getUser(buyerId);
       if (!buyer) {
-        console.log(`Kupac ${buyerId} ne postoji u bazi`);
         return null;
       }
 
@@ -169,11 +145,8 @@ router.get('/buyers-for-report/:sellerId', (req, res) => {
         .filter(p => !p.alreadyReported); 
 
       if (availableProducts.length === 0) {
-        console.log(`Kupac ${buyerId} NEĆE biti prikazan - svi proizvodi su već prijavljeni`);
         return null;
       }
-
-      console.log(`Kupac ${buyerId} ĆE biti prikazan sa ${availableProducts.length} proizvoda`);
 
       return {
         id: buyer.id,
@@ -183,7 +156,6 @@ router.get('/buyers-for-report/:sellerId', (req, res) => {
       };
     }).filter(buyer => buyer !== null);
 
-    console.log(`UKUPNO kupaca koji će biti vraćeni: ${buyers.length}`);
     buyers.forEach(b => console.log(`  - Kupac ${b.id} (${b.name}) sa ${b.products.length} proizvoda`));
 
     res.json(buyers);
@@ -213,7 +185,7 @@ router.post('/reports', (req, res) => {
     const purchasedProducts = productDAO.findAllIncludingDeleted().filter(p => 
       String(p.buyerId) === String(buyerId) && 
       String(p.sellerId) === String(sellerId) &&
-      p.status === 'Prodato'  // SAMO PRODATO
+      p.status === 'Prodato'  
     );
 
     if (purchasedProducts.length === 0) {
@@ -255,7 +227,6 @@ router.post('/reports', (req, res) => {
 
     const newReport = reportDAO.createReport(reportData);
 
-    console.log(`Kupac ${buyerId} uspešno prijavio prodavca ${sellerId} za proizvod ${productId}`);
 
     res.status(201).json({
       message: 'Prijava uspešno podneta',
@@ -332,8 +303,6 @@ router.post('/reports/seller', (req, res) => {
 
     const newReport = reportDAO.createReport(reportData);
 
-    console.log(`Prodavac ${sellerId} uspešno prijavio kupca ${buyerId} za proizvod ${productId}`);
-
     res.status(201).json({
       message: 'Prijava uspešno podneta',
       report: newReport
@@ -367,7 +336,7 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
     }
   });
   
-  // 4. Dobijanje detalja pojedinačne prijave
+  // Dobijanje detalja pojedinačne prijave
   router.get('/reports/:id', (req, res) => {
     try {
       const report = reportDAO.getReport(req.params.id);
@@ -452,10 +421,20 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
       const reportsWithDetails = reports.map(report => {
         const buyer = userDAO.getUser(report.buyerId);
         const seller = userDAO.getUser(report.sellerId);
+        
+        // Odredi ko je prijavljeni korisnik na osnovu reportedBy
+        let reportedUser;
+        if (report.reportedBy === 'KUPAC') {
+          reportedUser = seller;
+        } else {
+          reportedUser = buyer;
+        }
+        
         return {
           ...report,
           buyerName: buyer ? `${buyer.firstName} ${buyer.lastName}`.trim() || buyer.username : 'Nepoznat kupac',
-          sellerName: seller ? `${seller.firstName} ${seller.lastName}`.trim() || seller.username : 'Nepoznat prodavac'
+          sellerName: seller ? `${seller.firstName} ${seller.lastName}`.trim() || seller.username : 'Nepoznat prodavac',
+          reportedUserBlocked: reportedUser ? reportedUser.blocked === true : false
         };
       });
   
@@ -472,13 +451,133 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
   });
   
   // Ažuriranje statusa prijave 
-  router.patch('/admin/reports/:id', (req, res) => {
+  router.patch('/admin/reports/:id', async (req, res) => {
     try {
       const { id } = req.params;
       const { status, adminNote } = req.body;
       const adminId = req.body.adminId; 
-  
+
+
+      const report = reportDAO.reports[id];
+      if (!report) {
+        return res.status(404).json({ error: 'Prijava nije pronađena' });
+      }
+
+      // Proveri da li je prijava već procesirana
+      if (report.status !== 'na_cekanju') {
+        return res.status(400).json({ 
+          error: 'Prijava je već procesirana',
+          currentStatus: report.status 
+        });
+      }
+
       const updatedReport = reportDAO.updateReportStatus(id, status, adminId, adminNote);
+
+      // Odredi ko je prijavljeni korisnik na osnovu reportedBy polja
+      let reportedUserId;
+      let reporterUserId;
+      
+      if (report.reportedBy === 'KUPAC') {
+        // Kupac prijavljuje prodavca
+        reportedUserId = report.sellerId;
+        reporterUserId = report.buyerId;
+      } else {
+        // Prodavac prijavljuje kupca
+        reportedUserId = report.buyerId;
+        reporterUserId = report.sellerId;
+      }
+
+      const reportedUser = userDAO.getUser(reportedUserId);
+      const reporter = userDAO.getUser(reporterUserId);
+
+      // Proveri da li je prijavljeni korisnik već blokiran
+      if (status === 'reseno' && reportedUser && reportedUser.blocked === true) {
+        return res.status(400).json({ 
+          error: 'Korisnik je već blokiran',
+          message: 'Ovaj korisnik je već blokiran i ne može biti ponovo blokiran.'
+        });
+      }
+
+      // Ako je prijava prihvaćena (status: 'reseno')
+      if (status === 'reseno') {
+        
+        // Blokiraj prijavljenog korisnika - koristi istu metodu kao AdminDashboard
+        if (reportedUser) {
+          const wasBlocked = reportedUser.blocked;
+          
+          // Pozovi istu metodu kao AdminDashboard za blokiranje
+          reportedUser.blocked = true;
+          userDAO.saveUsers();
+          
+          // VAŽNO: Ponovo učitaj korisnike nakon čuvanja da bi ostale rute imale nove podatke
+          userDAO.loadUsers();
+          
+          // Obriši sve proizvode prijavljenog korisnika (samo ako je prodavac)
+          if (reportedUser.role === 'PRODAVAC') {
+            
+            // Pronađi sve proizvode prodavca (iz memorije)
+            const allProductsInMemory = Object.values(productDAO.products);
+            const userProducts = allProductsInMemory.filter(p => 
+              String(p.sellerId) === String(reportedUser.id)
+            );
+                        
+            let deletedCount = 0;
+            userProducts.forEach(product => {
+              if (!product.deleted) {
+                product.deleted = true;
+                deletedCount++;
+              }
+            });
+            
+            // Sačuvaj sve proizvode u fajl
+            productDAO.saveProducts();
+            
+            // VAŽNO: Ponovo učitaj proizvode nakon brisanja da bi ostale rute imale nove podatke
+            productDAO.loadProducts();
+            
+          }
+
+          // Pošalji email prijavljenom korisniku
+          if (reportedUser.email) {
+            await emailService.sendReportAcceptedNotification(
+              reportedUser.email,
+              `${reportedUser.firstName} ${reportedUser.lastName}`,
+              report.reason,
+              reporter ? `${reporter.firstName} ${reporter.lastName}` : 'Korisnik'
+            );
+          }
+        } else {
+          console.log('   ⚠️ Prijavljeni korisnik nije pronađen!');
+        }
+
+        // Pošalji email korisniku koji je podneo prijavu
+        if (reporter && reporter.email) {
+          await emailService.sendReportApprovedNotification(
+            reporter.email,
+            `${reporter.firstName} ${reporter.lastName}`,
+            reportedUser ? `${reportedUser.firstName} ${reportedUser.lastName}` : 'Korisnik',
+            report.reason
+          );
+        } else {
+          console.log('   ⚠️ Podnosilac prijave nije pronađen ili nema email!');
+        }
+      }
+
+      // Ako je prijava odbijena (status: 'odbijeno')
+      if (status === 'odbijeno') {
+        
+        if (reporter && reporter.email) {
+          await emailService.sendReportRejectedNotification(
+            reporter.email,
+            `${reporter.firstName} ${reporter.lastName}`,
+            reportedUser ? `${reportedUser.firstName} ${reportedUser.lastName}` : 'Korisnik',
+            report.reason,
+            adminNote || 'Nije naveden razlog'
+          );
+        } else {
+          console.log('   ⚠️ Podnosilac prijave nije pronađen ili nema email!');
+        }
+      }
   
       res.json({
         message: 'Status prijave uspešno ažuriran',

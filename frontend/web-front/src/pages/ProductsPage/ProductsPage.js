@@ -122,7 +122,8 @@ export default function ProductsPage() {
   useEffect(() => {
     if (!productsList) return;
 
-    let filtered = productsList.filter((p) => p.status === "Na prodaju");
+    // Filtriraj obrisane proizvode i proizvode koji nisu na prodaju
+    let filtered = productsList.filter((p) => p.status === "Na prodaju" && !p.deleted);
 
     if (currentUser && currentUser.role === "PRODAVAC") {
       filtered = filtered.filter((p) => p.sellerId === currentUser.id);
@@ -132,7 +133,7 @@ export default function ProductsPage() {
     
     const cities = [...new Set(
       productsList
-        .filter(p => p.location && p.location.city)
+        .filter(p => p.location && p.location.city && !p.deleted)
         .map(p => p.location.city)
     )].sort();
     

@@ -100,9 +100,9 @@ export default function SuspiciousUsersPage() {
           
           <button
             className="nav-button"
-            onClick={() => navigate("/admin")}
+            onClick={() => navigate("/admin/dashboard")}
           >
-            Korisnici
+            Dashboard
           </button>
 
           <button
@@ -110,6 +110,13 @@ export default function SuspiciousUsersPage() {
             onClick={() => navigate("/admin/reviews")}
           >
             Recenzije
+          </button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Prijave korisnika
           </button>
 
           <button

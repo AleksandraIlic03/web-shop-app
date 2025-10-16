@@ -52,7 +52,6 @@ class ReviewDAO {
                     console.error(`❌ Greška pri parsiranju linije: "${line}"`, lineError.message);
                 }
             }
-            console.log(`✅ Učitano ${Object.keys(this.reviews).length} recenzija`);
         } catch (error) {
             console.error('❌ Greška pri učitavanju recenzija:', error.message);
             console.error('Stack:', error.stack);

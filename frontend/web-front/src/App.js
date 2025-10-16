@@ -19,6 +19,7 @@ import MyReviewsPage from './pages/MyReviewsPage/MyReviewsPage';
 import MySellerReviewsPage from './pages/MySellerReviewsPage/MySellerReviewsPage';
 import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
 import AdminReviewsPage from './pages/AdminReviewsPage/AdminReviewsPage';
+import AdminReportsPage from './pages/AdminReportsPage/AdminReportsPage';
 import SuspiciousUsersPage from './pages/SuspiciousUsersPage/SuspiciousUsersPage';
 import "./App.css";
 
@@ -48,7 +49,9 @@ function App() {
           <Route path="/my-reviews" element={<MyReviewsPage />} />
           <Route path="/my-seller-reviews" element={<MySellerReviewsPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+          <Route path="/admin/reports" element={<AdminReportsPage />} />
           <Route path="/admin/suspicious" element={<SuspiciousUsersPage />} />
 
         </Routes>

@@ -6,10 +6,18 @@ const Location = require('../models/Location');
 const dao = new ProductDAO();
 
 router.get('/', (req, res) => {
-  res.json(dao.findAll());
+  dao.loadProducts();
+  const allProducts = dao.findAll();
+  
+  console.log(`📦 GET /products - Vraćam ${allProducts.length} proizvoda (bez obrisanih)`);
+  const deletedCount = Object.values(dao.products).filter(p => p.deleted).length;
+  console.log(`   🗑️ U memoriji ima ${deletedCount} obrisanih proizvoda (ne šalju se klijentu)`);
+  
+  res.json(allProducts);
 });
 
 router.get('/requests', (req, res) => {
+  dao.loadProducts();
   res.json(dao.findAllByStatus("Obrada"));
 });
 
@@ -45,15 +53,20 @@ router.post('/:id/reject', (req, res) => {
   });
 
   router.get('/:id', (req, res) => {
+    dao.loadProducts();
     const product = dao.findProduct(req.params.id);
+    
+    if (product && product.deleted) {
+      return res.status(404).json({ message: "Proizvod nije pronađen" });
+    }
+    
     res.json(product || {});
   });
 
   router.post('/', (req, res) => {
     try {
-      console.log("Received product data:", req.body); // Debug log
+      console.log("Received product data:", req.body); 
       
-      // Kreiranje Location objekta ako postoji
       let location = null;
       if (req.body.location) {
         if (typeof req.body.location === 'object') {
@@ -85,10 +98,8 @@ router.post('/:id/reject', (req, res) => {
       );
       
       const savedProduct = dao.save(p);
-      console.log("Product saved:", savedProduct); // Debug log
       res.json(savedProduct);
     } catch (err) {
-      console.error("Error creating product:", err);
       res.status(400).json({ message: err.message });
     }
   });
@@ -147,10 +158,10 @@ router.put('/:id', (req, res) => {
     const updatedProduct = dao.updateProduct(req.params.id, p);
     console.log("Product updated:", updatedProduct);
     res.json(updatedProduct);
-  } catch (err) {
-    console.error("Error updating product:", err);
-    res.status(400).json({ message: err.message });
-  }
+    } catch (err) {
+      console.error("Error updating product:", err);
+      res.status(400).json({ message: err.message });
+    }
 });
 
 router.delete('/:id', (req, res) => {
@@ -166,6 +177,7 @@ router.post('/:id/buy', (req, res) => {
 
 
 router.get('/:id/offers', (req, res) => {
+  dao.loadProducts();
   const product = dao.findProduct(req.params.id);
   if (!product) return res.status(404).json([]);
   res.json(product.offers);
