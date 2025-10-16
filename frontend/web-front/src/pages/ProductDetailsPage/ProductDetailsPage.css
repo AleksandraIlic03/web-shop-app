@@ -44,6 +44,28 @@
   background-color: #75394a;
 }
 
+.back-button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.back-button {
+  padding: 8px 20px;
+  font-size: 11rem;
+  background-color: #251318;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.back-button:hover {
+  background-color: #75394a;
+}
+
 
 
 

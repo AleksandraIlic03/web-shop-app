@@ -108,7 +108,7 @@ export default function BuyerProfilePage() {
     <div className="buyer-profile-page">
       <button 
         className="back-button" 
-        onClick={() => navigate("/users", { state: { activeTab: "buyers" } })}
+        onClick={() => navigate(-1)}
       >
         ← Nazad
       </button>

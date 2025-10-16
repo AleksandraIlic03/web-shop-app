@@ -18,16 +18,16 @@ class ProductDAO {
     
     try {
         const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
-        console.log(`📁 Čitam ${lines.length} linija iz products.txt`);
+     
         
         for (let line of lines) {
             line = line.trim();
             if (!line) continue;
             
-            console.log(`📝 Linija: ${line}`);
+          
             
             const parts = line.split(';');
-            console.log(`🔧 Broj delova: ${parts.length}`);
+          
             
            
             if (parts.length >= 16){
@@ -45,7 +45,7 @@ class ProductDAO {
                 const buyerId = parts[11] || null;  
                
                 
-                console.log(`✅ ${name}: buyerId="${buyerId}", status="${status}"`);
+             
                 
                 const product = new Product(
                     id,
@@ -64,11 +64,11 @@ class ProductDAO {
                 
                 this.products[id] = product;
             } else {
-                console.log(`⚠️ Linija ima samo ${parts.length} delova, treba 17`);
+               
             }
         }
         
-        console.log(`📊 Učitano proizvoda: ${Object.keys(this.products).length}`);
+       
         
     } catch (error) {
         console.error('❌ Greška:', error);

@@ -11,13 +11,13 @@ export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { role: "GUEST" };
 
-  // funkcija za učitavanje proizvoda i prodavca
+ 
   const loadProduct = useCallback(async () => {
     try {
       const res = await axios.get(`http://localhost:3000/products/${id}`);
       setProduct(res.data);
       
-      // Učitaj podatke o prodavcu
+      
       if (res.data.sellerId) {
         const sellerRes = await axios.get(`http://localhost:3000/user/${res.data.sellerId}`);
         setSeller(sellerRes.data);
@@ -64,7 +64,7 @@ export default function ProductDetailsPage() {
         alert("Ponuda uspešno poslata!");
         setOffer("");
 
-        // odmah osveži proizvod da prikaže novu ponudu
+       
         await loadProduct();
       }
     } catch (err) {
@@ -114,7 +114,6 @@ export default function ProductDetailsPage() {
             <button onClick={handleDelete}>Obriši</button>
           </>
         )}
-        <button onClick={() => navigate(-1)}>Nazad</button>
       </div>
 
       {currentUser?.role === "KUPAC" && product.status === "Na prodaju" && (
@@ -134,6 +133,10 @@ export default function ProductDetailsPage() {
           </button>
         </div>
       )}
+
+      <div className="back-button-container">
+        <button className="back-button" onClick={() => navigate(-1)}>Nazad</button>
+      </div>
     </div>
   );
 }

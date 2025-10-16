@@ -41,7 +41,12 @@ export default function LoginPage() {
       const user = res.data;
       localStorage.setItem("currentUser", JSON.stringify(user));
 
-      navigate("/products");
+     
+      if (user.role === "ADMINISTRATOR") {
+        navigate("/admin");
+      } else {
+        navigate("/products");
+      }
     } catch (err) {
       setError(
         err.response?.data?.message || "Neispravno korisničko ime ili lozinka"
@@ -224,6 +229,16 @@ export default function LoginPage() {
                       onChange={() => setRole("seller")}
                     />
                     Prodavac
+                  </label>
+                  <label>
+                    <input
+                      type="radio"
+                      name="role"
+                      value="admin"
+                      checked={role === "admin"}
+                      onChange={() => setRole("admin")}
+                    />
+                    Administrator
                   </label>
                 </div>
               </div>
