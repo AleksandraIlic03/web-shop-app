@@ -1,9 +1,11 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const productsRouter = require('./routes/products');
 const userRouter = require('./routes/user'); 
 const reviewsRouter = require('./routes/reviews');
+const offerRouter = require('./routes/offer');
 const reportRoutes = require('./routes/reportRoutes');
 const categoryRoutes = require('./routes/categories');
 const multer = require('multer');
@@ -65,6 +67,7 @@ const storage = multer.diskStorage({
 app.use('/products', productsRouter);
 app.use('/user', userRouter); 
 app.use('/reviews', reviewsRouter);
+app.use('/offers', offerRouter);
 app.use('/api', reportRoutes);
 app.use('/api/categories', categoryRoutes);
 

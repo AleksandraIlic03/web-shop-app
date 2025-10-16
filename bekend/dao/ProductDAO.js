@@ -5,6 +5,7 @@ const Product = require('../models/Product');
 const Location = require('../models/Location');
 const UserDAO = require('./UserDAO');
 const OfferDAO = require('./OfferDAO');
+const emailService = require('../services/emailService');
 
 class ProductDAO {
   constructor() {
@@ -276,12 +277,13 @@ class ProductDAO {
     const userDAO = new UserDAO();
 
     const seller = userDAO.users[product.sellerId];
+    const buyer = userDAO.users[product.buyerId];
+
     if (seller && seller.products) {
       seller.products = seller.products.filter(pid => pid !== product.id);
       userDAO.updateUser(seller.id, seller);
     }
 
-    const buyer = userDAO.users[product.buyerId];
     if (buyer) {
       if (!buyer.products) buyer.products = [];
       if (!buyer.products.includes(product.id)) {
@@ -290,42 +292,46 @@ class ProductDAO {
       userDAO.updateUser(buyer.id, buyer);
     }
 
+    // Slanje email obaveštenja prodavcu o novoj kupovini na čekanju
+    if (seller && seller.email && buyer) {
+      emailService.sendPendingPurchaseNotification(
+        seller.email,
+        `${seller.firstName} ${seller.lastName}`,
+        product.name,
+        product.price,
+        `${buyer.firstName} ${buyer.lastName}`
+      );
+    } else {
+      console.log('   ⚠️ Seller email nije pronađen');
+    }
+
+
     return product;
   }
 
   bidProduct(productId, buyerId, price) {
-    console.log(`\n=== bidProduct pozvan ===`);
-    console.log(`productId: ${productId}, buyerId: ${buyerId}, price: ${price}`);
     
     const product = this.findProduct(productId);
-    console.log(`Proizvod pronađen:`, product ? `ID ${product.id}, tip ${product.saleType}, aktivan: ${product.isAuctionActive}` : 'NIJE PRONAĐEN');
     
     if (!product) {
-      console.log(`❌ Proizvod nije pronađen`);
       throw new Error("Proizvod nije pronađen");
     }
     
     if (product.saleType !== "AUKCIJA") {
-      console.log(`❌ Proizvod nije aukcija, tip: ${product.saleType}`);
       throw new Error("Proizvod nije na aukciji");
     }
     
     if (!product.isAuctionActive) {
-      console.log(`❌ Aukcija nije aktivna`);
       throw new Error("Aukcija nije aktivna");
     }
 
     // Validacija: nova ponuda mora biti veća od trenutne najviše
     const currentHighest = product.currentHighestOffer || product.price || 0;
-    console.log(`Trenutna najviša ponuda: ${currentHighest}`);
-    console.log(`Nova ponuda: ${price}`);
     
     if (price <= currentHighest) {
-      console.log(`❌ Ponuda je manja ili jednaka trenutnoj najvišoj`);
       throw new Error(`Ponuda mora biti veća od trenutne najviše ponude (${currentHighest} RSD)`);
     }
 
-    console.log(`✅ Ponuda je validna, dodajem...`);
 
     const buyer = this.userDAO.getUser(buyerId);
     const buyerName = buyer ? `${buyer.firstName} ${buyer.lastName}`.trim() || buyer.username : 'Nepoznat';
@@ -340,7 +346,21 @@ class ProductDAO {
 
     this.saveProducts();
     
-    console.log(`✅ Ponuda uspešno dodata, proizvod sačuvan`);
+
+    // Slanje email obaveštenja prodavcu o novoj ponudi
+    const seller = this.userDAO.getUser(product.sellerId);
+    if (seller && seller.email && buyer) {
+      emailService.sendNewBidNotification(
+        seller.email,
+        `${seller.firstName} ${seller.lastName}`,
+        product.name,
+        price,
+        buyerName
+      );
+    } else {
+      console.log('   ⚠️ Seller email nije pronađen');
+    }
+
     return product;
   }
 
@@ -354,9 +374,40 @@ class ProductDAO {
   approveProduct(id) {
     const product = this.findProduct(id);
     if (!product || product.status !== "Obrada") return null;
+    
     product.status = "Prodato";
     product.deleted = true;
     this.saveProducts();
+
+    // Slanje email obaveštenja nakon odobrenja kupovine
+    const userDAO = new UserDAO();
+    const buyer = userDAO.users[product.buyerId];
+    const seller = userDAO.users[product.sellerId];
+
+    
+    if (buyer && buyer.email) {
+      emailService.sendPurchaseConfirmation(
+        buyer.email,
+        `${buyer.firstName} ${buyer.lastName}`,
+        product.name,
+        product.price
+      );
+    } else {
+      console.log('   ⚠️ Buyer email nije pronađen');
+    }
+
+    if (seller && seller.email && buyer) {
+      emailService.sendSaleNotification(
+        seller.email,
+        `${seller.firstName} ${seller.lastName}`,
+        product.name,
+        product.price,
+        `${buyer.firstName} ${buyer.lastName}`
+      );
+    } else {
+      console.log('   ⚠️ Seller email nije pronađen');
+    }
+
     return product;
   }
 
@@ -426,18 +477,79 @@ class ProductDAO {
     const userDAO = new UserDAO();
 
     const seller = userDAO.users[product.sellerId];
+    const buyer = userDAO.users[product.buyerId];
+
     if (seller && seller.products) {
       seller.products = seller.products.filter(pid => pid !== product.id);
       userDAO.updateUser(seller.id, seller);
     }
 
-    const buyer = userDAO.users[product.buyerId];
     if (buyer) {
       if (!buyer.products) buyer.products = [];
       if (!buyer.products.includes(product.id)) {
         buyer.products.push(product.id);
       }
       userDAO.updateUser(buyer.id, buyer);
+    }
+
+    // Slanje email obaveštenja kada se aukcija završi    
+    // Email pobedniku aukcije
+    if (buyer && buyer.email) {
+      emailService.sendAuctionWinnerNotification(
+        buyer.email,
+        `${buyer.firstName} ${buyer.lastName}`,
+        product.name,
+        product.price
+      );
+    } else {
+      console.log('   ⚠️ Buyer email nije pronađen');
+    }
+
+    // Email prodavcu
+    if (seller && seller.email && buyer) {
+      emailService.sendAuctionEndNotification(
+        seller.email,
+        `${seller.firstName} ${seller.lastName}`,
+        product.name,
+        product.price,
+        `${buyer.firstName} ${buyer.lastName}`
+      );
+    } else {
+      console.log('   ⚠️ Seller email nije pronađen');
+    }
+
+    // Email svim učesnicima koji nisu pobedili
+    if (product.offers && product.offers.length > 0) {
+      
+      const uniqueBidders = new Set();
+      
+      product.offers.forEach((offer, index) => {
+        
+        if (offer && String(offer.buyerId) !== String(product.buyerId)) {
+          uniqueBidders.add(offer.buyerId);
+        } else if (offer) {
+        }
+      });
+
+      
+      if (uniqueBidders.size > 0) {
+        uniqueBidders.forEach(bidderId => {
+          const participant = userDAO.users[bidderId];
+          if (participant && participant.email) {
+            emailService.sendAuctionParticipantNotification(
+              participant.email,
+              `${participant.firstName} ${participant.lastName}`,
+              product.name,
+              product.price,
+              `${buyer.firstName} ${buyer.lastName}`
+            );
+          }
+        });
+      } else {
+        console.log('   ℹ️ Svi učesnici su pobednici ili nema drugih učesnika');
+      }
+    } else {
+      console.log('   ⚠️ Nema dodatnih učesnika u aukciji');
     }
 
   return product;

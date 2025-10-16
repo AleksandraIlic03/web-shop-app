@@ -7,7 +7,6 @@ const router = express.Router();
 const reviewDAO = new ReviewDAO();
 const userDAO = new UserDAO();
 
-// Jednostavan middleware
 const authenticateUser = (req, res, next) => {
     try {
         const userData = req.headers['x-user-data'];
@@ -73,9 +72,44 @@ router.post('/', authenticateUser, (req, res) => {
 // GET /reviews/seller/:sellerId - Dobija recenzije za prodavca
 router.get('/seller/:sellerId', (req, res) => {
     try {
+        console.log(`📖 GET /reviews/seller/${req.params.sellerId}`);
         const reviews = reviewDAO.getReviewsForUser(req.params.sellerId);
+        console.log(`   → Pronađeno ${reviews.length} recenzija`);
         res.json(reviews);
     } catch (error) {
+        console.error('❌ Greška pri učitavanju recenzija za prodavca:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// GET /reviews/buyer/:buyerId - Dobija recenzije koje je kupac dao
+router.get('/buyer/:buyerId', (req, res) => {
+    try {
+        console.log(`📖 GET /reviews/buyer/${req.params.buyerId}`);
+        const allReviews = Object.values(reviewDAO.reviews);
+        const buyerReviews = allReviews.filter(
+            review => review.korisnikDaoRecenziju === req.params.buyerId
+        );
+        console.log(`   → Pronađeno ${buyerReviews.length} recenzija koje je kupac dao`);
+        res.json(buyerReviews);
+    } catch (error) {
+        console.error('❌ Greška pri učitavanju recenzija kupca:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// GET /reviews/for-buyer/:buyerId - Dobija recenzije koje je kupac dobio
+router.get('/for-buyer/:buyerId', (req, res) => {
+    try {
+        console.log(`📖 GET /reviews/for-buyer/${req.params.buyerId}`);
+        const allReviews = Object.values(reviewDAO.reviews);
+        const receivedReviews = allReviews.filter(
+            review => review.korisnikDobioRecenziju === req.params.buyerId
+        );
+        console.log(`   → Pronađeno ${receivedReviews.length} recenzija koje je kupac dobio`);
+        res.json(receivedReviews);
+    } catch (error) {
+        console.error('❌ Greška pri učitavanju primljenih recenzija:', error);
         res.status(500).json({ error: error.message });
     }
 });
@@ -97,9 +131,12 @@ function updateSellerAverageRating(sellerId) {
 // GET /reviews - Dobija SVE recenzije (za administratora)
 router.get('/', (req, res) => {
     try {
+        console.log('📖 GET /reviews (sve recenzije)');
         const allReviews = Object.values(reviewDAO.reviews);
+        console.log(`   → Vraćam ${allReviews.length} recenzija`);
         res.json(allReviews);
     } catch (error) {
+        console.error('❌ Greška pri učitavanju svih recenzija:', error);
         res.status(500).json({ error: error.message });
     }
 });

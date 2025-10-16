@@ -10,7 +10,9 @@ class ReviewDAO {
     }
 
     loadReviews() {
-        if (!fs.existsSync(this.filePath)) return;
+        if (!fs.existsSync(this.filePath)) {
+            return;
+        }
         
         try {
             const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
@@ -19,34 +21,41 @@ class ReviewDAO {
                 line = line.trim();
                 if (!line) continue;
                 
-                
-                const parts = line.split(';');
-                if (parts.length >= 8) {
-                    const id = parts[0];
-                    const ocena = parseInt(parts[1]);
-                    const komentar = parts[2] || '';
-                    const datumRecenzije = parts[3];
-                    const korisnikDaoRecenziju = parts[4];
-                    const korisnikDobioRecenziju = parts[5];
-                    const proizvodId = parts[6];
-                    const tipRecenzije = parts[7];
-                    
-                    const review = new Review(
-                        id,
-                        ocena,
-                        komentar,
-                        korisnikDaoRecenziju,
-                        korisnikDobioRecenziju,
-                        proizvodId,
-                        tipRecenzije
-                    );
-                    review.datumRecenzije = datumRecenzije;
-                    
-                    this.reviews[id] = review;
+                try {
+                    const parts = line.split(';');
+                    if (parts.length >= 8) {
+                        const id = parts[0];
+                        const ocena = parseInt(parts[1]);
+                        const komentar = parts[2] || '';
+                        const datumRecenzije = parts[3];
+                        const korisnikDaoRecenziju = parts[4];
+                        const korisnikDobioRecenziju = parts[5];
+                        const proizvodId = parts[6];
+                        const tipRecenzije = parts[7];
+                        
+                        const review = new Review(
+                            id,
+                            ocena,
+                            komentar,
+                            korisnikDaoRecenziju,
+                            korisnikDobioRecenziju,
+                            proizvodId,
+                            tipRecenzije
+                        );
+                        review.datumRecenzije = datumRecenzije;
+                        
+                        this.reviews[id] = review;
+                    } else {
+                        console.warn(`⚠️ Linija sa ID ${parts[0]} nema dovoljno delova (${parts.length}/8)`);
+                    }
+                } catch (lineError) {
+                    console.error(`❌ Greška pri parsiranju linije: "${line}"`, lineError.message);
                 }
             }
+            console.log(`✅ Učitano ${Object.keys(this.reviews).length} recenzija`);
         } catch (error) {
-            console.error('Error loading reviews:', error);
+            console.error('❌ Greška pri učitavanju recenzija:', error.message);
+            console.error('Stack:', error.stack);
         }
     }
 
