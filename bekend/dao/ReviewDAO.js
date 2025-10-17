@@ -126,23 +126,10 @@ class ReviewDAO {
         const productDAO = new ProductDAO();
         const product = productDAO.findProduct(productId);
         
-        console.log('=== canSellerReviewBuyer ===');
-        console.log('sellerId:', sellerId, 'type:', typeof sellerId);
-        console.log('buyerId:', buyerId, 'type:', typeof buyerId);
-        console.log('productId:', productId, 'type:', typeof productId);
-        console.log('product:', product);
         
-        if (product) {
-            console.log('product.sellerId:', product.sellerId, 'type:', typeof product.sellerId);
-            console.log('product.buyerId:', product.buyerId, 'type:', typeof product.buyerId);
-            console.log('product.status:', product.status);
-            console.log('sellerId === product.sellerId:', sellerId === product.sellerId);
-            console.log('buyerId === product.buyerId:', buyerId === product.buyerId);
-        }
         
        
         if (this.hasUserReviewedProduct(sellerId, productId)) {
-            console.log('Seller already reviewed this product');
             return false;
         }
         
@@ -151,7 +138,6 @@ class ReviewDAO {
                product.buyerId === buyerId && 
                product.sellerId === sellerId;
         
-        console.log('canSellerReviewBuyer result:', result);
         return result;
     }
 }

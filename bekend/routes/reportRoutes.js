@@ -14,7 +14,6 @@ const productDAO = new ProductDAO();
 router.get('/sellers-for-report/:buyerId', (req, res) => {
   try {
     const buyerId = req.params.buyerId;
-    console.log('=== GET /sellers-for-report za kupca:', buyerId, '===');
     const buyer = userDAO.getUser(buyerId);
 
     if (!buyer || buyer.role !== 'KUPAC') {
@@ -546,9 +545,7 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
               reporter ? `${reporter.firstName} ${reporter.lastName}` : 'Korisnik'
             );
           }
-        } else {
-          console.log('   ⚠️ Prijavljeni korisnik nije pronađen!');
-        }
+        } 
 
         // Pošalji email korisniku koji je podneo prijavu
         if (reporter && reporter.email) {
@@ -558,8 +555,6 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
             reportedUser ? `${reportedUser.firstName} ${reportedUser.lastName}` : 'Korisnik',
             report.reason
           );
-        } else {
-          console.log('   ⚠️ Podnosilac prijave nije pronađen ili nema email!');
         }
       }
 
@@ -574,9 +569,7 @@ router.get('/reports/buyer/:buyerId', (req, res) => {
             report.reason,
             adminNote || 'Nije naveden razlog'
           );
-        } else {
-          console.log('   ⚠️ Podnosilac prijave nije pronađen ili nema email!');
-        }
+        } 
       }
   
       res.json({

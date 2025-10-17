@@ -14,7 +14,6 @@ const authenticateUser = (req, res, next) => {
             return res.status(401).json({ error: 'Korisničke podatke su potrebni' });
         }
         req.user = JSON.parse(userData);
-        console.log('Authenticated user:', req.user);
         next();
     } catch (error) {
         console.error('Auth error:', error);
@@ -25,9 +24,6 @@ const authenticateUser = (req, res, next) => {
 // POST /reviews - Kreiranje recenzije
 router.post('/', authenticateUser, (req, res) => {
     try {
-        console.log('=== REVIEW REQUEST ===');
-        console.log('Body:', req.body);
-        console.log('User:', req.user);
 
         const { rating, comment, reviewedUserId, productId } = req.body;
         const korisnikDaoRecenziju = req.user.id;
@@ -51,10 +47,8 @@ router.post('/', authenticateUser, (req, res) => {
             'PRODAVAC'
         );
 
-        console.log('Creating review:', review);
 
         const savedReview = reviewDAO.addReview(review);
-        console.log('Saved review:', savedReview);
 
         // Ažurira prosečnu ocenu
         updateSellerAverageRating(reviewedUserId);
@@ -72,9 +66,7 @@ router.post('/', authenticateUser, (req, res) => {
 // GET /reviews/seller/:sellerId - Dobija recenzije za prodavca
 router.get('/seller/:sellerId', (req, res) => {
     try {
-        console.log(`📖 GET /reviews/seller/${req.params.sellerId}`);
         const reviews = reviewDAO.getReviewsForUser(req.params.sellerId);
-        console.log(`   → Pronađeno ${reviews.length} recenzija`);
         res.json(reviews);
     } catch (error) {
         console.error('❌ Greška pri učitavanju recenzija za prodavca:', error);
@@ -85,12 +77,10 @@ router.get('/seller/:sellerId', (req, res) => {
 // GET /reviews/buyer/:buyerId - Dobija recenzije koje je kupac dao
 router.get('/buyer/:buyerId', (req, res) => {
     try {
-        console.log(`📖 GET /reviews/buyer/${req.params.buyerId}`);
         const allReviews = Object.values(reviewDAO.reviews);
         const buyerReviews = allReviews.filter(
             review => review.korisnikDaoRecenziju === req.params.buyerId
         );
-        console.log(`   → Pronađeno ${buyerReviews.length} recenzija koje je kupac dao`);
         res.json(buyerReviews);
     } catch (error) {
         console.error('❌ Greška pri učitavanju recenzija kupca:', error);
@@ -101,12 +91,10 @@ router.get('/buyer/:buyerId', (req, res) => {
 // GET /reviews/for-buyer/:buyerId - Dobija recenzije koje je kupac dobio
 router.get('/for-buyer/:buyerId', (req, res) => {
     try {
-        console.log(`📖 GET /reviews/for-buyer/${req.params.buyerId}`);
         const allReviews = Object.values(reviewDAO.reviews);
         const receivedReviews = allReviews.filter(
             review => review.korisnikDobioRecenziju === req.params.buyerId
         );
-        console.log(`   → Pronađeno ${receivedReviews.length} recenzija koje je kupac dobio`);
         res.json(receivedReviews);
     } catch (error) {
         console.error('❌ Greška pri učitavanju primljenih recenzija:', error);
@@ -131,9 +119,7 @@ function updateSellerAverageRating(sellerId) {
 // GET /reviews - Dobija SVE recenzije (za administratora)
 router.get('/', (req, res) => {
     try {
-        console.log('📖 GET /reviews (sve recenzije)');
         const allReviews = Object.values(reviewDAO.reviews);
-        console.log(`   → Vraćam ${allReviews.length} recenzija`);
         res.json(allReviews);
     } catch (error) {
         console.error('❌ Greška pri učitavanju svih recenzija:', error);

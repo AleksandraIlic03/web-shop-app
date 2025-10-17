@@ -2,10 +2,6 @@ const nodemailer = require('nodemailer');
 
 class EmailService {
   constructor() {
-    console.log('   Inicijalizacija EmailService...');
-    console.log('   EMAIL_USER:', process.env.EMAIL_USER ? 'Pronađen' : 'Nije pronađen');
-    console.log('   EMAIL_PASSWORD:', process.env.EMAIL_PASSWORD ? 'Pronađen' : 'Nije pronađen');
-    
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -14,7 +10,6 @@ class EmailService {
       }
     });
     
-    console.log('EmailService inicijalizovan');
   }
 
   // Provera da li je email validan
@@ -231,7 +226,6 @@ class EmailService {
 
   // Email za prijavljenog korisnika kada admin prihvati prijavu (korisnik se blokira)
   async sendReportAcceptedNotification(reportedUserEmail, reportedUserName, reason, reporterName) {
-    console.log(`📧 sendReportAcceptedNotification pozvan - reported user: ${reportedUserEmail}`);
     
     if (!this.isValidEmail(reportedUserEmail)) {
       return;
@@ -265,7 +259,6 @@ class EmailService {
   async sendReportApprovedNotification(reporterEmail, reporterName, reportedUserName, reason) {
     
     if (!this.isValidEmail(reporterEmail)) {
-      console.log(`   ⚠️ Email adresa nije validna ili je test adresa - preskačem slanje`);
       return;
     }
     

@@ -82,7 +82,6 @@ class ProductDAO {
         
         const totalProducts = Object.keys(this.products).length;
         const deletedProducts = Object.values(this.products).filter(p => p.deleted).length;
-        console.log(`📦 ProductDAO.loadProducts() - Učitano ${totalProducts} proizvoda (${deletedProducts} obrisanih)`);
         
     } catch (error) {
         console.error('❌ Greška pri učitavanju proizvoda:', error);
@@ -164,35 +163,27 @@ class ProductDAO {
   }
 
   setAlreadyReported(productId, value) {
-    console.log(`setAlreadyReported POZVAN: productId=${productId}, value=${value}`);
     
     const lines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
-    console.log(`Učitano ${lines.length} linija iz fajla`);
     
     const updatedLines = lines.map((line, index) => {
       if (!line.trim()) return line;
       
       const parts = line.split(';');
       if (parts[0] === String(productId)) {
-        console.log(`Pronađena linija ${index} za proizvod ${productId}`);
-        console.log(`Stara vrednost alreadyReported: ${parts[16]}`);
     
         parts[16] = value ? 'true' : 'false';
-        console.log(`Nova vrednost alreadyReported: ${parts[16]}`);
         const updatedLine = parts.join(';');
-        console.log(`Ažurirana linija: ${updatedLine}`);
         return updatedLine;
       }
       return line;
     });
     
     fs.writeFileSync(this.filePath, updatedLines.join('\n'));
-    console.log(`Fajl sačuvan. Proizvod ${productId} postavljen na ${value}`);
     
  
     const verifyLines = fs.readFileSync(this.filePath, 'utf-8').split('\n');
     const verifyLine = verifyLines.find(line => line.startsWith(productId + ';'));
-    console.log(`Verifikacija - linija proizvoda ${productId} u fajlu:`, verifyLine);
   }
 
   save(product) {
@@ -303,9 +294,7 @@ class ProductDAO {
         product.price,
         `${buyer.firstName} ${buyer.lastName}`
       );
-    } else {
-      console.log('   ⚠️ Seller email nije pronađen');
-    }
+    } 
 
 
     return product;
@@ -359,9 +348,7 @@ class ProductDAO {
         price,
         buyerName
       );
-    } else {
-      console.log('   ⚠️ Seller email nije pronađen');
-    }
+    } 
 
     return product;
   }
@@ -394,9 +381,7 @@ class ProductDAO {
         product.name,
         product.price
       );
-    } else {
-      console.log('   ⚠️ Buyer email nije pronađen');
-    }
+    } 
 
     if (seller && seller.email && buyer) {
       emailService.sendSaleNotification(
@@ -406,9 +391,7 @@ class ProductDAO {
         product.price,
         `${buyer.firstName} ${buyer.lastName}`
       );
-    } else {
-      console.log('   ⚠️ Seller email nije pronađen');
-    }
+    } 
 
     return product;
   }
@@ -504,9 +487,7 @@ class ProductDAO {
         product.name,
         product.price
       );
-    } else {
-      console.log('   ⚠️ Buyer email nije pronađen');
-    }
+    } 
 
     // Email prodavcu
     if (seller && seller.email && buyer) {
@@ -517,10 +498,7 @@ class ProductDAO {
         product.price,
         `${buyer.firstName} ${buyer.lastName}`
       );
-    } else {
-      console.log('   ⚠️ Seller email nije pronađen');
-    }
-
+    } 
     // Email svim učesnicima koji nisu pobedili
     if (product.offers && product.offers.length > 0) {
       
@@ -548,12 +526,8 @@ class ProductDAO {
             );
           }
         });
-      } else {
-        console.log('   ℹ️ Svi učesnici su pobednici ili nema drugih učesnika');
-      }
-    } else {
-      console.log('   ⚠️ Nema dodatnih učesnika u aukciji');
-    }
+      } 
+    } 
 
   return product;
 }

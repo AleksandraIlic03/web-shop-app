@@ -87,7 +87,7 @@ export default function ProductsPage() {
   
   const [categories, setCategories] = useState(["Sve kategorije"]);
   
-  const productsPerPage = 6;
+  const productsPerPage = 10;
   const navigate = useNavigate();
   const productsList = useProductsList();
 
@@ -142,7 +142,6 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchSellers = async () => {
       if (currentUser && currentUser.role === "KUPAC") {
-        console.log('🔍 Učitavam prodavce za kupca:', currentUser.id);
         setLoadingSellers(true);
         try {
           const response = await fetch(`http://localhost:3000/api/sellers-for-report/${currentUser.id}`, {
@@ -153,7 +152,6 @@ export default function ProductsPage() {
 
           if (response.ok) {
             const data = await response.json();
-            console.log('✅ Prodavci učitani:', data);
             setSellersForReport(data);
           } else {
             console.error('❌ Greška pri učitavanju prodavaca, status:', response.status);
@@ -174,7 +172,6 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchBuyers = async () => {
       if (currentUser && currentUser.role === "PRODAVAC") {
-        console.log('🔍 Učitavam kupce za prodavca:', currentUser.id);
         setLoadingBuyers(true);
         try {
           const response = await fetch(`http://localhost:3000/api/buyers-for-report/${currentUser.id}`, {
@@ -185,7 +182,6 @@ export default function ProductsPage() {
 
           if (response.ok) {
             const data = await response.json();
-            console.log('✅ Kupci učitani:', data);
             setBuyersForReport(data);
           } else {
             console.error('❌ Greška pri učitavanju kupaca, status:', response.status);

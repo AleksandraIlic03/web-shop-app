@@ -9,9 +9,7 @@ router.get('/', (req, res) => {
   dao.loadProducts();
   const allProducts = dao.findAll();
   
-  console.log(`📦 GET /products - Vraćam ${allProducts.length} proizvoda (bez obrisanih)`);
   const deletedCount = Object.values(dao.products).filter(p => p.deleted).length;
-  console.log(`   🗑️ U memoriji ima ${deletedCount} obrisanih proizvoda (ne šalju se klijentu)`);
   
   res.json(allProducts);
 });
@@ -65,7 +63,6 @@ router.post('/:id/reject', (req, res) => {
 
   router.post('/', (req, res) => {
     try {
-      console.log("Received product data:", req.body); 
       
       let location = null;
       if (req.body.location) {
@@ -106,9 +103,7 @@ router.post('/:id/reject', (req, res) => {
 
 router.put('/:id', (req, res) => {
   try {
-    console.log("Updating product:", req.params.id, req.body);
     
-    // Dohvati postojeći proizvod
     const existingProduct = dao.findProduct(req.params.id);
     if (!existingProduct) {
       return res.status(404).json({ message: "Proizvod nije pronađen" });
@@ -156,7 +151,6 @@ router.put('/:id', (req, res) => {
     );
     
     const updatedProduct = dao.updateProduct(req.params.id, p);
-    console.log("Product updated:", updatedProduct);
     res.json(updatedProduct);
     } catch (err) {
       console.error("Error updating product:", err);
@@ -199,21 +193,15 @@ router.post('/:id/endAuction', (req, res) => {
 
 router.post('/:id/auction', (req, res) => {
   const { buyerId, price } = req.body;
-  console.log(`\n=== POST /:id/auction ===`);
-  console.log(`Product ID: ${req.params.id}`);
-  console.log(`Buyer ID: ${buyerId}`);
-  console.log(`Price: ${price}`);
+ 
   
   try {
     const product = dao.bidProduct(req.params.id, buyerId, Number(price));
     if (!product) {
-      console.log(`❌ bidProduct vratio null`);
       return res.status(400).json({ message: "Ponuda nije validna ili aukcija nije aktivna" });
     }
-    console.log(`✅ Ponuda uspešno kreirana`);
     res.json(product);
   } catch (err) {
-    console.log(`❌ Greška u ruti:`, err.message);
     res.status(400).json({ message: err.message });
   }
 });
