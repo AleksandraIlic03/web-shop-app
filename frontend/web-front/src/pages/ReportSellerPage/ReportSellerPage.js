@@ -19,8 +19,7 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
     sellerId: '',
     productId: '',
     reason: '',
-    description: '',
-    images: []
+    description: ''
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,14 +52,12 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
         productId: '',
         reason: '',
         description: '',
-        images: []
       });
       setErrors({});
       setSubmitSuccess(false);
     }
   }, [isOpen]);
 
-  // Validacija forme
   const validateForm = () => {
     const newErrors = {};
 
@@ -86,16 +83,13 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
     return Object.keys(newErrors).length === 0;
   };
 
-  // Promena input polja
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
       ...prev,
       [field]: value,
-      // Ako se prodavac promeni, resetuj productId
       ...(field === 'sellerId' ? { productId: '' } : {})
     }));
     
-    // Obriši grešku za to polje
     if (errors[field]) {
       setErrors(prev => ({
         ...prev,
@@ -104,57 +98,7 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
     }
   };
 
-  // Upload slika
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    
-    if (files.length + formData.images.length > 5) {
-      setErrors(prev => ({
-        ...prev,
-        images: 'Možete dodati maksimalno 5 slika'
-      }));
-      return;
-    }
 
-    // Konvertuj slike u base64
-    const imagePromises = files.map(file => {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          resolve({
-            file,
-            preview: URL.createObjectURL(file),
-            base64: reader.result
-          });
-        };
-        reader.readAsDataURL(file);
-      });
-    });
-
-    Promise.all(imagePromises).then(images => {
-      setFormData(prev => ({
-        ...prev,
-        images: [...prev.images, ...images]
-      }));
-    });
-
-    if (errors.images) {
-      setErrors(prev => ({
-        ...prev,
-        images: ''
-      }));
-    }
-  };
-
-  // Uklanjanje slike
-  const removeImage = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index)
-    }));
-  };
-
-  // Submit forme
   const handleSubmit = async () => {
     if (!validateForm()) {
       return;
@@ -165,39 +109,32 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
     try {
       const currentUser = JSON.parse(localStorage.getItem('currentUser'));
       
-      // Priprema podataka za backend
       let reportData;
       
       if (reportType === 'seller') {
-        // KUPAC prijavljuje PRODAVCA
         reportData = {
-          buyerId: currentUser.id,              // Trenutni korisnik je kupac
-          sellerId: formData.sellerId,          // Odabrani prodavac
+          buyerId: currentUser.id,             
+          sellerId: formData.sellerId,          
           productId: formData.productId || null,
           reason: formData.reason,
-          description: formData.description,
-          images: formData.images.map(img => img.base64)
+          description: formData.description
         };
       } else {
-        // PRODAVAC prijavljuje KUPCA
         reportData = {
-          buyerId: formData.sellerId,           // formData.sellerId je zapravo ID kupca (zbog postojeće strukture forme)
-          sellerId: currentUser.id,              // Trenutni korisnik je prodavac
+          buyerId: formData.sellerId,           
+          sellerId: currentUser.id,              
           productId: formData.productId || null,
           reason: formData.reason,
-          description: formData.description,
-          images: formData.images.map(img => img.base64)
+          description: formData.description
         };
       }
 
       console.log('Šaljem prijavu:', { reportType, reportData });
 
-      // Choose API endpoint based on report type
       const apiEndpoint = reportType === 'seller' 
         ? 'http://localhost:3000/api/reports'
         : 'http://localhost:3000/api/reports/seller';
 
-      // API poziv
       const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: {
@@ -216,7 +153,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
       
       setSubmitSuccess(true);
       
-      // Zatvori modal nakon 2 sekunde
       setTimeout(() => {
         onClose();
       }, 2000);
@@ -229,7 +165,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
     }
   };
 
-  // Ako modal nije otvoren, ne prikazuj ništa
   if (!isOpen) return null;
 
   const modalTitle = reportType === 'seller' ? 'Prijavi prodavca' : 'Prijavi kupca';
@@ -238,21 +173,20 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
 
   return (
     <div className="report-modal-overlay">
-      <div className="report-modal">
+      <div className="report-modal report-seller">
         <div className="report-modal-header">
           <h2>{modalTitle}</h2>
           <button onClick={onClose} className="close-modal-button">×</button>
         </div>
 
         {submitSuccess ? (
-          // Success poruka
           <div className="success-message">
             <div className="success-icon">✓</div>
             <h3>Prijava uspešno podneta!</h3>
             <p>Vaša prijava je poslata administratoru na pregled. Bićete obavešteni o ishodu.</p>
           </div>
         ) : (
-          // Forma
+          
           <div className="report-modal-form">
             {errors.submit && (
               <div className="error-alert">
@@ -260,7 +194,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               </div>
             )}
 
-            {/* Poruka ako nema korisnika za prijavljivanje */}
             {(!usersToReport || usersToReport.length === 0) && (
               <div className="info-message" style={{
                 padding: '15px',
@@ -276,7 +209,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               </div>
             )}
 
-            {/* 1. Izbor korisnika (prodavca ili kupca) */}
             <div className="form-group">
               <label>
                 {selectUserLabel} <span className="required">*</span>
@@ -299,7 +231,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               )}
             </div>
 
-            {/* 2. ID proizvoda */}
             <div className="form-group">
               <label>
                 Izaberite proizvod <span className="required">*</span>
@@ -315,7 +246,7 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
                   .find(u => u.id === formData.sellerId)
                   ?.products?.map(product => (
                     <option key={product.id} value={product.id}>
-                      {product.name} (ID: {product.id})
+                      {product.name}
                     </option>
                   ))}
               </select>
@@ -329,7 +260,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               )}
             </div>
 
-            {/* 3. Razlog prijave */}
             <div className="form-group">
               <label>
                 Razlog prijave <span className="required">*</span>
@@ -351,7 +281,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               )}
             </div>
 
-            {/* 4. Detaljan opis */}
             <div className="form-group">
               <label>
                 Detaljan opis problema <span className="required">*</span>
@@ -371,50 +300,8 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
               )}
             </div>
 
-            {/* 5. Upload slika */}
-            <div className="form-group">
-              <label>Dodaj dokaze (slike)</label>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageUpload}
-                className="file-input"
-                id="image-upload"
-              />
-              <label htmlFor="image-upload" className="file-label">
-                📎 Izaberi slike (max 5)
-              </label>
-              {errors.images && (
-                <span className="error-text">{errors.images}</span>
-              )}
-              
-              {/* Preview slika */}
-              {formData.images.length > 0 && (
-                <div className="image-preview-container">
-                  {formData.images.map((img, index) => (
-                    <div key={index} className="image-preview">
-                      <img src={img.preview} alt={`Preview ${index + 1}`} />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="remove-image-button"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
 
-            {/* Info box */}
-            <div className="info-box">
-              ℹ️ Vaša prijava će biti poslata administratoru na pregled. 
-              Lažne prijave mogu rezultirati sankcijama na vašem nalogu.
-            </div>
 
-            {/* Dugmad */}
             <div className="button-group">
               <button
                 type="button"

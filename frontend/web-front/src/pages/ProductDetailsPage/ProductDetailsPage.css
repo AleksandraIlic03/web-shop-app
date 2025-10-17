@@ -194,26 +194,112 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 30px;
+  margin-bottom: 20px;
 }
 
-.back-button {
-  padding: 8px 20px;
-  font-size: 11rem;
+/* Owner action wrapper to keep edit/delete centered and adjacent */
+.owner-action-group {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 18px;
+}
+
+.owner-action-group .button-group {
+  justify-content: center;
+  gap: 12px;
+}
+
+/* On very small screens stack vertically */
+@media (max-width: 420px) {
+  .owner-action-group .button-group {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .owner-action-group .button-group button {
+    width: 80%;
+  }
+}
+
+.back-button-container .back-button {
+  padding: 12px 30px;
+  font-size: 1rem;
   background-color: #251318;
   color: #fff;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
+  font-weight: bold;
 }
 
-.back-button:hover {
+.back-button-container .back-button:hover {
   background-color: #75394a;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(37, 19, 24, 0.3);
 }
 
 
 
+
+/* Sekcija sa prodavcem */
+.seller-section {
+  background-color: #e8f5e9;
+  border: 1px solid #c8e6c9;
+}
+
+.seller-info {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #c8e6c9;
+}
+
+.seller-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #c8e6c9;
+}
+
+.seller-name {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #251318;
+}
+
+.seller-rating {
+  font-size: 1rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.view-seller-profile-btn {
+  padding: 12px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(76, 175, 80, 0.3);
+}
+
+.view-seller-profile-btn:hover {
+  background-color: #45a049;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+}
 
 /* Sekcija za kupovinu */
 .purchase-section {

@@ -2,6 +2,7 @@
   max-width: 1000px;
   margin: 80px auto 20px auto;
   padding: 30px;
+  padding-top: 90px; 
   background-color: #FDFBF8;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -28,6 +29,42 @@
   color: #48252F;
   margin-bottom: 30px;
   font-size: 2rem;
+}
+
+.reviews-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.reviews-tab {
+  padding: 12px 20px;
+  background: transparent;
+  border: 2px solid #48252F;
+  color: #48252F;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-width: 220px;
+}
+
+.reviews-tab.active {
+  background: #48252F;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .reviews-tab {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    min-width: 140px;
+  }
+  .reviews-tabs {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 }
 
 .reviews-given-section,
@@ -149,7 +186,6 @@
   color: #666;
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
   .my-seller-reviews-page {
     margin: 60px 10px 10px 10px;

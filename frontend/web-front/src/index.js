@@ -4,9 +4,21 @@ import "./index.css";
 import App from "./App";
 import axios from "axios";
 
-// Axios interceptor za proveru blokiranih korisnika
 axios.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config.method === 'put' && response.config.url?.includes('/user/') && response.config.url?.includes('/block')) {
+      const updatedUser = response.data;
+      const storedUser = localStorage.getItem("currentUser");
+      if (storedUser) {
+        const currentUser = JSON.parse(storedUser);
+        if (currentUser.id === updatedUser.id) {
+          currentUser.blocked = updatedUser.blocked;
+          localStorage.setItem("currentUser", JSON.stringify(currentUser));
+        }
+      }
+    }
+    return response;
+  },
   (error) => {
     if (error.response && error.response.status === 403) {
       const data = error.response.data;
@@ -20,7 +32,6 @@ axios.interceptors.response.use(
   }
 );
 
-// Dodavanje x-user-data header za svaki zahtev
 axios.interceptors.request.use(
   (config) => {
     const currentUser = localStorage.getItem("currentUser");
@@ -31,6 +42,17 @@ axios.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'currentUser' && e.newValue) {
+    const updatedUser = JSON.parse(e.newValue);
+    if (updatedUser.blocked) {
+      localStorage.removeItem("currentUser");
+      window.location.href = "/#/login";
+      alert("Vaš nalog je blokiran. Kontaktirajte administratora.");
+    }
+  }
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

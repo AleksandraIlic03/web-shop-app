@@ -18,8 +18,9 @@
     border-radius: 8px;
     width: 100%;
     max-width: 600px;
-    max-height: 90vh;
-    overflow-y: auto;
+    /* Allow slightly taller modal and avoid internal scrollbar */
+    max-height: 95vh;
+    overflow-y: visible;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
   
@@ -225,56 +226,90 @@
     align-items: center;
   }
   
-  /* Grupa dugmadi */
+  /* Actions container (use in JSX as .form-actions) */
+  .form-actions,
   .button-group {
     display: flex;
     gap: 10px;
-    justify-content: flex-end;
+    justify-content: flex-start; /* align buttons to the left */
+    align-items: center;
     margin-top: 20px;
+    width: 100%; /* ensure container spans full modal width */
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 25px; /* nudge buttons further right as requested */
   }
-  
-  /* Cancel dugme */
-  .cancel-button {
-    padding: 12px 24px;
-    border: 2px solid #48252F;
-    background-color: transparent;
-    color: #48252F;
+
+  /* Shared action button sizing so buttons are identical (no hover effects) */
+  .report-modal .form-actions .cancel-button,
+  .report-modal .form-actions .submit-button,
+  .report-modal .button-group .cancel-button,
+  .report-modal .button-group .submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px; /* fixed equal width on desktop */
+    flex: 0 0 200px; /* prevent flex growth/shrink differences */
+    height: 44px;   /* exact same height */
     border-radius: 4px;
-    cursor: pointer;
     font-size: 1rem;
     font-weight: bold;
-    transition: all 0.2s ease;
+    cursor: pointer; /* keep clickable cursor but no visual hover effects */
+    transition: none; /* remove transition/hover animations */
+    box-sizing: border-box;
   }
-  
-  .cancel-button:hover:not(:disabled) {
-    background-color: #f0f0f0;
+
+  /* Cancel specific styling */
+  .cancel-button {
+    border: none;
+    background-color: #dc3545; /* red */
+    color: #fff;
+    padding: 0 20px; /* horizontal padding preserved visually but controlled by fixed width */
   }
-  
+
+  /* ensure cancel-button has no visual effects at all */
+  .cancel-button,
+  .cancel-button:hover,
+  .cancel-button:focus,
+  .cancel-button:active {
+    background-color: #dc3545 !important; /* keep red on hover/focus/active */
+    box-shadow: none !important;
+    transform: none !important;
+    outline: none !important;
+    transition: none !important;
+    color: #ffffff !important;
+  }
+
   .cancel-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-  
-  /* Submit dugme */
+
+  /* Submit specific styling */
   .submit-button {
-    padding: 12px 24px;
     border: none;
     background-color: #48252F;
     color: white;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: bold;
-    transition: all 0.2s ease;
+    padding: 0 20px;
   }
-  
-  .submit-button:hover:not(:disabled) {
-    background-color: #09382b;
+
+  /* ensure no hover visual change for submit-button */
+  .submit-button:hover {
+    background-color: #48252F;
+    box-shadow: none;
+    transform: none;
   }
-  
+
   .submit-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+
+  /* Strong override: force-left align buttons inside the modal content */
+  .report-modal .report-modal-form > .form-actions {
+    justify-content: flex-start !important;
+    padding-left: 20px !important; /* match form padding */
+    padding-right: 20px !important;
   }
   
   /* Success poruka */
@@ -336,13 +371,18 @@
       padding: 15px;
     }
   
-    .button-group {
+    .button-group,
+    .form-actions {
       flex-direction: column;
     }
-  
-    .cancel-button,
-    .submit-button {
+
+    .report-modal .form-actions .cancel-button,
+    .report-modal .form-actions .submit-button,
+    .report-modal .button-group .cancel-button,
+    .report-modal .button-group .submit-button {
       width: 100%;
+      min-width: 0; /* allow full width on small screens */
+      flex: none;
     }
   }
   

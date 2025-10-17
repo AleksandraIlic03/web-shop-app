@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./SuspiciousUsersPage.css";
+import logoutAndRedirect from "../../utils/logout";
 
 const UserDropdown = ({ username, handleLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -76,9 +77,22 @@ export default function SuspiciousUsersPage() {
     }
 
     try {
-      await axios.put(`http://localhost:3000/user/${userId}/block`, {
+      const response = await axios.put(`http://localhost:3000/user/${userId}/block`, {
         blocked: !isBlocked
       });
+      
+     
+      const updatedUser = response.data;
+      const storedUser = localStorage.getItem("currentUser");
+      if (storedUser) {
+        const currentStoredUser = JSON.parse(storedUser);
+        if (currentStoredUser.id === userId) {
+       
+          currentStoredUser.blocked = updatedUser.blocked;
+          localStorage.setItem("currentUser", JSON.stringify(currentStoredUser));
+        }
+      }
+      
       alert(isBlocked ? "Korisnik je odblokiran!" : "Korisnik je blokiran!");
       loadSuspiciousUsers();
     } catch (error) {
@@ -88,8 +102,7 @@ export default function SuspiciousUsersPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    navigate("/");
+    logoutAndRedirect(navigate);
   };
 
   return (
@@ -102,27 +115,20 @@ export default function SuspiciousUsersPage() {
             className="nav-button"
             onClick={() => navigate("/admin/dashboard")}
           >
-            Dashboard
+            Users
           </button>
 
           <button
             className="nav-button"
             onClick={() => navigate("/admin/reviews")}
           >
-            Recenzije
-          </button>
-
-          <button
-            className="nav-button"
-            onClick={() => navigate("/admin/reports")}
-          >
-            Prijave korisnika
+            Reviews
           </button>
 
           <button
             className="nav-button"
           >
-            Sumnjivi korisnici
+           Suspicious Users
           </button>
         </div>
 
@@ -166,7 +172,7 @@ export default function SuspiciousUsersPage() {
         </div>
 
         <div className="users-table-container">
-          <h2>Lista sumnjivих korisnika ({filteredUsers.length})</h2>
+          <h2>Lista sumnjivih korisnika ({filteredUsers.length})</h2>
           
           {filteredUsers.length === 0 ? (
             <p className="no-data">Nema sumnjivих korisnika za prikaz</p>

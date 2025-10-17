@@ -244,8 +244,35 @@
   .button-group {
     display: flex;
     gap: 10px;
-    justify-content: flex-end;
+    /* Place buttons next to each other starting from the left so "Podnesi prijavu" sits next to "Otkaži" */
+    justify-content: flex-start;
     margin-top: 20px;
+  }
+
+  /* Ensure no global rule pushes the submit button to the far right */
+  .button-group .cancel-button,
+  .button-group .submit-button {
+    margin-left: 0;
+  }
+
+  /* Seller modal specific tweaks: remove fixed widths so buttons are adjacent and centered within modal */
+  .report-modal.report-seller .report-modal .form-actions,
+  .report-modal.report-seller .report-modal .button-group,
+  .report-modal.report-seller .form-actions,
+  .report-modal.report-seller .button-group {
+    padding-left: 0 !important;
+    width: auto !important;
+    justify-content: center !important;
+  }
+
+  .report-modal.report-seller .button-group .cancel-button,
+  .report-modal.report-seller .button-group .submit-button,
+  .report-modal.report-seller .form-actions .cancel-button,
+  .report-modal.report-seller .form-actions .submit-button {
+    width: auto !important;
+    min-width: 140px;
+    padding: 12px 24px;
+    flex: 0 0 auto;
   }
   
   /* Cancel dugme */

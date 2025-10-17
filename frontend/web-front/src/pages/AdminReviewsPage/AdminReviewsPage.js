@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./AdminReviewsPage.css";
+import logoutAndRedirect from "../../utils/logout";
 
 const UserDropdown = ({ username, handleLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -146,8 +147,7 @@ export default function AdminReviewsPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    navigate("/");
+    logoutAndRedirect(navigate);
   };
 
   const getUsernameById = (userId) => {
@@ -169,27 +169,20 @@ export default function AdminReviewsPage() {
             className="nav-button"
             onClick={() => navigate("/admin/dashboard")}
           >
-            Dashboard
+            Users
           </button>
 
           <button
             className="nav-button"
           >
-            Recenzije
-          </button>
-
-          <button
-            className="nav-button"
-            onClick={() => navigate("/admin/reports")}
-          >
-            Prijave korisnika
+            Reviews
           </button>
 
           <button
             className="nav-button"
             onClick={() => navigate("/admin/suspicious")}
           >
-            Sumnjivi korisnici
+            Suspicious Users
           </button>
         </div>
 

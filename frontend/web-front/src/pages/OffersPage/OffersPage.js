@@ -1,12 +1,22 @@
 
-import React, { useEffect, useReducer, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useReducer, useState, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import ProductContainer from "./components/OffersContainer.js";
 import { productActions, productsReducer } from "../ProductsPage/productsReducer.js";
 import { useProductsList } from "../../hooks/useProductsList";
 import "./OffersPage.css";
+import logoutAndRedirect from "../../utils/logout";
+import ReportCustomerModal from "../ReportCustomerPage/ReportCustomerPage.js";
 
-const UserDropdown = ({ username, handleLogout }) => {
+const UserDropdown = ({
+  username,
+  handleLogout,
+  navigateToProfile,
+  openReportModal,
+  openReportCustomerModal,
+  isCustomer,
+  isSeller
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -17,6 +27,31 @@ const UserDropdown = ({ username, handleLogout }) => {
       </div>
       {isOpen && (
         <div className="dropdown-menu">
+          <button className="profile-button-dropdown" onClick={() => {
+            setIsOpen(false);
+            navigateToProfile && navigateToProfile();
+          }}>
+            Ažuriraj profil
+          </button>
+
+          {isCustomer && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportModal && openReportModal();
+            }}>
+              Prijavi prodavca
+            </button>
+          )}
+
+          {isSeller && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportCustomerModal && openReportCustomerModal();
+            }}>
+              Prijavi kupca
+            </button>
+          )}
+
           <button className="logout-button-dropdown" onClick={handleLogout}>
             Logout
           </button>
@@ -37,6 +72,65 @@ export default function OffersPage() {
     setCurrentUser(user);
   }, []);
 
+  // stable callbacks for opening report modals so useEffect can list them as deps
+  const openReportModal = useCallback(() => {
+    navigate('/products', { state: { openReportModal: true } });
+  }, [navigate]);
+
+  // open customer-report modal locally on this page
+  const [isReportCustomerModalOpen, setIsReportCustomerModalOpen] = useState(false);
+  const [buyersForReport, setBuyersForReport] = useState([]);
+
+  const openReportCustomerModal = useCallback(() => {
+    setIsReportCustomerModalOpen(true);
+  }, []);
+
+  const closeReportCustomerModal = useCallback(() => {
+    setIsReportCustomerModalOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const fetchBuyers = async () => {
+      if (!currentUser || currentUser.role !== 'PRODAVAC' || !isReportCustomerModalOpen) return;
+  // fetching buyers for modal
+      try {
+        const res = await fetch(`http://localhost:3000/api/buyers-for-report/${currentUser.id}`, {
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setBuyersForReport(data);
+        } else {
+          setBuyersForReport([]);
+        }
+      } catch (e) {
+        console.error('Error fetching buyers for report:', e);
+        setBuyersForReport([]);
+      } finally {
+        // finished fetching
+      }
+    };
+
+    fetchBuyers();
+  }, [currentUser, isReportCustomerModalOpen]);
+
+  const location = useLocation();
+  useEffect(() => {
+    if (location && location.state) {
+      if (location.state.openReportModal) {
+        openReportModal();
+      }
+      if (location.state.openReportCustomerModal) {
+        openReportCustomerModal();
+      }
+    }
+  }, [location, openReportModal, openReportCustomerModal]);
+
+  const navigateToProfile = () => {
+    navigate('/profile');
+  };
+
+
  
   useEffect(() => {
     if (productsList && productsList.length > 0) {
@@ -48,10 +142,7 @@ export default function OffersPage() {
   }, [productsList]);
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    localStorage.removeItem("authToken");
-    setCurrentUser(null);
-    navigate("/", { replace: true });
+    logoutAndRedirect(navigate);
   };
 
   return (
@@ -72,35 +163,58 @@ export default function OffersPage() {
           </button>
 
           {currentUser && currentUser.role === "PRODAVAC" && (
-            <button
-              className="nav-button offers-button"
-              onClick={() => navigate("/offers")}
-            >
-              Offers
-            </button>
+            <>
+              <button
+                className="nav-button offers-button"
+                onClick={() => navigate("/offers")}
+              >
+                Offers
+              </button>
+
+              <button className="nav-button orders-nav-button" onClick={() => navigate("/orders") }>
+                Requests
+              </button>
+
+              <button
+                className="nav-button sold-button"
+                onClick={() => navigate("/sold-products")}
+              >
+                Sold
+              </button>
+            </>
           )}
 
-            {currentUser && currentUser.role === "PRODAVAC" && (
-                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-                  Requests
-                </button>
-              )}
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-reviews")}>My Reviews</button>
+            ) : currentUser.role === "PRODAVAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-seller-reviews")}>My Reviews</button>
+            ) : null
+          )}
         </div>
 
         <div className="header-right">
-          {currentUser && currentUser.role === "KUPAC" && ( 
-          <button
-          className="nav-button cart-button" 
-          onClick={() => navigate("/purchases")}
-          >
+          {currentUser && currentUser.role === "KUPAC" && (
+            <button
+              className="nav-button cart-button"
+              onClick={() => navigate("/purchases")}
+            >
               🛒
-          </button>
+            </button>
           )}
 
-  {currentUser && (
-   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
-   )}
-</div>
+          {currentUser && (
+            <UserDropdown
+              username={currentUser.username}
+              handleLogout={handleLogout}
+              navigateToProfile={navigateToProfile}
+              openReportModal={openReportModal}
+              openReportCustomerModal={openReportCustomerModal}
+              isCustomer={currentUser.role === "KUPAC"}
+              isSeller={currentUser.role === "PRODAVAC"}
+            />
+          )}
+        </div>
       </header>
 
       <div id="products">
@@ -109,6 +223,14 @@ export default function OffersPage() {
           <ProductContainer products={products} />
         </div>
       </div>
+
+      {currentUser && currentUser.role === 'PRODAVAC' && (
+        <ReportCustomerModal
+          isOpen={isReportCustomerModalOpen}
+          onClose={closeReportCustomerModal}
+          buyers={buyersForReport}
+        />
+      )}
     </div>
   );
 }

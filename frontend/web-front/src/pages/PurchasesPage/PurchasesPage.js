@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import PurchasesContainer from "./components/PurchasesContainer.js";
 import "./PurchasesPage.css";
+import logoutAndRedirect from "../../utils/logout";
 
 const UserDropdown = ({ username, handleLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -86,10 +87,7 @@ export default function PurchasesPage() {
   }, [currentUser, loadMyPurchases]);
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    localStorage.removeItem("authToken");
-    setCurrentUser(null);
-    navigate("/", { replace: true });
+    logoutAndRedirect(navigate);
   };
 
   if (loading) {
@@ -113,30 +111,38 @@ export default function PurchasesPage() {
             Users
           </button>
 
-          <button
-            className="nav-button my-reviews-button"
-            onClick={() => navigate("/my-reviews")}
-          >
-            My Reviews
-          </button>
-
           {currentUser && currentUser.role === "PRODAVAC" && (
-            <button
-              className="nav-button offers-button"
-              onClick={() => navigate("/offers")}
-            >
-              Offers
-            </button>
+            <>
+              <button
+                className="nav-button offers-button"
+                onClick={() => navigate("/offers")}
+              >
+                Offers
+              </button>
+
+              <button className="nav-button orders-nav-button" onClick={() => navigate("/orders") }>
+                Requests
+              </button>
+
+              <button
+                className="nav-button sold-button"
+                onClick={() => navigate("/sold-products")}
+              >
+                Sold
+              </button>
+            </>
+          )}
+
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-reviews")}>My Reviews</button>
+            ) : currentUser.role === "PRODAVAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-seller-reviews")}>My Reviews</button>
+            ) : null
           )}
 
           {currentUser && currentUser.role === "PRODAVAC" && (
-            <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-              Requests
-            </button>
-          )}
-
-          {currentUser && currentUser.role === "PRODAVAC" && (
-            <button className="nav-button profile-button" onClick={() => navigate("/profile-update")}>
+            <button className="nav-button profile-button" onClick={() => navigate("/profile-update") }>
               Profil
             </button>
           )}

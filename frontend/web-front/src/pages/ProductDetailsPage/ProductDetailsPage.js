@@ -26,7 +26,6 @@ export default function ProductDetailsPage() {
   const mapInstanceRef = useRef(null);
   const markerLayerRef = useRef(null);
 
-  // funkcija za učitavanje proizvoda i prodavca
   const loadProduct = useCallback(async () => {
     try {
       const res = await axios.get(`http://localhost:3000/products/${id}`);
@@ -46,16 +45,13 @@ export default function ProductDetailsPage() {
     loadProduct();
   }, [loadProduct]);
 
-  // Inicijalizacija mape kada se proizvod učita
   useEffect(() => {
     if (!product || !product.location || !mapRef.current) return;
 
-    // Ako mapa već postoji, ne kreiraj ponovo
     if (mapInstanceRef.current) return;
 
     const { latitude, longitude } = product.location;
 
-    // Kreiraj marker
     const marker = new Feature({
       geometry: new Point(fromLonLat([longitude, latitude]))
     });
@@ -80,7 +76,6 @@ export default function ProductDetailsPage() {
 
     markerLayerRef.current = markerLayer;
 
-    // Kreiraj mapu
     const map = new Map({
       target: mapRef.current,
       layers: [
@@ -97,7 +92,6 @@ export default function ProductDetailsPage() {
 
     mapInstanceRef.current = map;
 
-    // Cleanup
     return () => {
       if (mapInstanceRef.current) {
         mapInstanceRef.current.setTarget(null);
@@ -156,7 +150,6 @@ export default function ProductDetailsPage() {
         <div className="status-badge">{product.status}</div>
       </div>
 
-      {/* Slika proizvoda */}
       {product.image && (
         <div className="product-image-container">
           <img 
@@ -167,7 +160,6 @@ export default function ProductDetailsPage() {
         </div>
       )}
 
-      {/* Osnovne informacije */}
       <div className="details-section">
         <h2>Osnovne informacije</h2>
         <div className="info-grid">
@@ -206,21 +198,20 @@ export default function ProductDetailsPage() {
         </div>
       </div>
 
-      {/* Informacije o prodavcu */}
       {seller && (
         <div className="details-section seller-section">
           <h2>Informacije o prodavcu</h2>
           <div className="seller-info">
-            <p>
-              <strong>👤 Prodavac:</strong> {seller.firstName} {seller.lastName} 
+            <div className="seller-header">
+              <span className="seller-name">👤 {seller.firstName} {seller.lastName}</span>
               {seller.averageRating > 0 ? (
                 <span className="seller-rating">
                   ⭐ {seller.averageRating.toFixed(1)}/5 ({seller.reviewCount} {seller.reviewCount === 1 ? 'recenzija' : 'recenzija'})
                 </span>
               ) : (
-                <span className="seller-rating"> (nema recenzija)</span>
+                <span className="seller-rating">(nema recenzija)</span>
               )}
-            </p>
+            </div>
             <button 
               className="view-seller-profile-btn"
               onClick={() => navigate(`/seller-profile/${seller.id}`)}
@@ -231,7 +222,6 @@ export default function ProductDetailsPage() {
         </div>
       )}
 
-      {/* Lokacija sa mapom */}
       {product.location && (
         <div className="details-section location-section">
           <h2>Lokacija proizvoda</h2>
@@ -247,24 +237,19 @@ export default function ProductDetailsPage() {
         </div>
       )}
 
-      {/* Dugmići za akcije */}
-      <div className="button-group">
-        {currentUser?.role === "PRODAVAC" && (
-          <>
+      {currentUser?.role === "PRODAVAC" && (
+        <div className="owner-action-group">
+          <div className="button-group">
             <button className="edit-button" onClick={() => navigate(`/edit/${product.id}`)}>
               ✏️ Izmeni
             </button>
             <button className="delete-button" onClick={handleDelete}>
               🗑️ Obriši
             </button>
-          </>
-        )}
-        <button className="back-button" onClick={() => navigate(-1)}>
-          ← Nazad
-        </button>
-      </div>
+          </div>
+        </div>
+      )}
 
-      {/* Sekcija za kupovinu */}
       {currentUser?.role === "KUPAC" && product.status === "Na prodaju" && (
         <div className="purchase-section">
           {product.saleType === "AUKCIJA" && (
@@ -284,8 +269,11 @@ export default function ProductDetailsPage() {
         </div>
       )}
 
+      {/* Dugme Nazad na kraju */}
       <div className="back-button-container">
-        <button className="back-button" onClick={() => navigate(-1)}>Nazad</button>
+        <button className="back-button" onClick={() => navigate(-1)}>
+          ← Nazad
+        </button>
       </div>
     </div>
   );
