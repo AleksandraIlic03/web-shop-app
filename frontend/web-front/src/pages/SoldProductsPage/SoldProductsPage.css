@@ -1,7 +1,7 @@
 .sold-products-page {
   min-height: 100vh;
   background-color: #FDFBF8;
-  padding: 20px;
+  padding: 90px 20px 20px; /* leave space for fixed header */
 }
 
 .back-button {

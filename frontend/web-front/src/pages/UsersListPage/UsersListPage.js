@@ -2,17 +2,85 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./UsersListPage.css";
+import "../ProductsPage/ProductsPage.css";
+import logoutAndRedirect from "../../utils/logout";
+import ReportSellerModal from "../ReportSellerPage/ReportSellerPage.js";
+import ReportCustomerModal from "../ReportCustomerPage/ReportCustomerPage";
+
+
+const UserDropdown = ({
+  username,
+  handleLogout,
+  navigateToProfile,
+  openReportModal,
+  openReportCustomerModal,
+  navigateToMyProducts,
+  isCustomer,
+  isSeller
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="user-dropdown">
+      <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
+        <span className="user-name">{username}</span>
+        <span className="dropdown-arrow">{isOpen ? '▲' : '▼'}</span>
+      </div>
+
+      {isOpen && (
+        <div className="dropdown-menu">
+          <button className="profile-button-dropdown" onClick={() => {
+            setIsOpen(false);
+            navigateToProfile();
+          }}>
+            Ažuriraj profil
+          </button>
+
+          {isCustomer && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportModal();
+            }}>
+              Prijavi prodavca
+            </button>
+          )}
+
+          {isSeller && (
+            <>
+             
+
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportCustomerModal();
+            }}>
+              Prijavi kupca
+            </button>
+            </>
+          )}
+
+          <button className="logout-button-dropdown" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default function UsersListPage() {
   const location = useLocation();
+  const openedFromProductsHeader = location.state?.from === 'productsHeader';
   const [users, setUsers] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState(location.state?.activeTab || "buyers"); 
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-   
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    setCurrentUser(user);
+
     loadUsers();
   }, []);
 
@@ -64,6 +132,98 @@ export default function UsersListPage() {
     }
   };
 
+  const handleLogout = () => {
+    logoutAndRedirect(navigate);
+  };
+
+  const navigateToProfile = () => {
+  
+    navigate('/profile');
+  };
+
+ 
+  const [isReportSellerModalOpen, setIsReportSellerModalOpen] = useState(false);
+  const [sellersForReport, setSellersForReport] = useState([]);
+
+  const openReportModal = () => {
+    setIsReportSellerModalOpen(true);
+  };
+
+  const closeReportSellerModal = () => setIsReportSellerModalOpen(false);
+
+  const openReportCustomerModal = () => {
+    setIsReportCustomerModalOpen(true);
+  };
+
+  const [isReportCustomerModalOpen, setIsReportCustomerModalOpen] = useState(false);
+  const [buyersForReport, setBuyersForReport] = useState([]);
+  
+
+  const closeReportCustomerModal = () => setIsReportCustomerModalOpen(false);
+
+  useEffect(() => {
+    const fetchBuyers = async () => {
+      if (!currentUser || currentUser.role !== 'PRODAVAC' || !isReportCustomerModalOpen) return;
+      try {
+        const res = await fetch(`http://localhost:3000/api/buyers-for-report/${currentUser.id}`, { headers: { 'Content-Type': 'application/json' } });
+        if (res.ok) {
+          const data = await res.json();
+          setBuyersForReport(data);
+        } else {
+          setBuyersForReport([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setBuyersForReport([]);
+      }
+    };
+
+    fetchBuyers();
+  }, [currentUser, isReportCustomerModalOpen]);
+
+ 
+  useEffect(() => {
+    const fetchSellers = async () => {
+      if (!currentUser || currentUser.role !== 'KUPAC' || !isReportSellerModalOpen) return;
+      try {
+        const res = await fetch(`http://localhost:3000/api/sellers-for-report/${currentUser.id}`, { headers: { 'Content-Type': 'application/json' } });
+        if (res.ok) {
+          const data = await res.json();
+          setSellersForReport(data);
+        } else {
+          setSellersForReport([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setSellersForReport([]);
+      }
+    };
+
+    fetchSellers();
+  }, [currentUser, isReportSellerModalOpen]);
+
+  const navigateToMyProducts = () => {
+    if (currentUser && currentUser.role === 'PRODAVAC') {
+    
+      navigate('/products', { state: { sellerId: currentUser.id } });
+    } else {
+      navigate('/products');
+    }
+  };
+
+  const navigateHome = () => {
+    if (currentUser) {
+      if (currentUser.role === 'PRODAVAC') {
+        navigate('/products', { state: { sellerId: currentUser.id } });
+      } else {
+        navigate('/products');
+      }
+    } else {
+     
+      navigate('/products');
+    }
+  };
+
   const renderStars = (rating) => {
     return "⭐".repeat(Math.round(rating)) + "☆".repeat(5 - Math.round(rating));
   };
@@ -78,9 +238,115 @@ export default function UsersListPage() {
 
   return (
     <div className="users-list-page">
-      <button className="back-button" onClick={() => navigate("/products")}>
-        ← Nazad
-      </button>
+      <header className="products-header">
+        <div className="header-left">
+          <span className="logo-text">WebShop</span>
+
+          <button
+            className="nav-button home-button"
+            onClick={navigateHome}
+          >
+            Home
+          </button>
+
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
+          </button>
+
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <>
+              <button
+                className="nav-button offers-button"
+                onClick={() => navigate("/offers")}
+              >
+                Offers
+              </button>
+              <button
+                className="nav-button orders-nav-button"
+                onClick={() => navigate("/orders")}
+              >
+                Requests
+              </button>
+              <button
+                className="nav-button sold-button"
+                onClick={() => navigate("/sold-products")}
+              >
+                Sold
+              </button>
+            </>
+          )}
+
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button
+                className="nav-button my-reviews-button"
+                onClick={() => navigate("/my-reviews")}
+              >
+                My Reviews
+              </button>
+            ) : currentUser.role === "PRODAVAC" ? (
+              <button
+                className="nav-button my-reviews-button"
+                onClick={() => navigate("/my-seller-reviews")}
+              >
+                My Reviews
+              </button>
+            ) : null
+          )}
+        </div>
+
+        <div className="header-right">
+          {currentUser && currentUser.role === "KUPAC" && (
+            <button
+              className="nav-button cart-button"
+              onClick={() => navigate("/purchases")}
+            >
+              🛒
+            </button>
+          )}
+
+          {currentUser && (
+            <UserDropdown
+              username={currentUser.username}
+              handleLogout={handleLogout}
+              navigateToProfile={navigateToProfile}
+              openReportModal={openReportModal}
+              openReportCustomerModal={openReportCustomerModal}
+              navigateToMyProducts={navigateToMyProducts}
+              isCustomer={currentUser.role === "KUPAC"}
+              isSeller={currentUser.role === "PRODAVAC"}
+            />
+          )}
+        </div>
+      </header>
+
+        {currentUser && currentUser.role === 'KUPAC' && (
+          <ReportSellerModal
+            isOpen={isReportSellerModalOpen}
+            onClose={closeReportSellerModal}
+            sellers={sellersForReport}
+            reportType={'seller'}
+          />
+        )}
+
+        {currentUser && currentUser.role === 'PRODAVAC' && (
+          <ReportCustomerModal
+            isOpen={isReportCustomerModalOpen}
+            onClose={closeReportCustomerModal}
+            buyers={buyersForReport}
+          />
+        )}
+
+      <nav className="category-navigation" style={{ display: 'none' }} />
+
+      {!currentUser && !openedFromProductsHeader && (
+        <button className="back-button" onClick={() => navigate("/products") }>
+          ← Nazad
+        </button>
+      )}
 
       <div className="page-header">
         <h1>Profili korisnika</h1>

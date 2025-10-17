@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logoutAndRedirect from "../../utils/logout";
+import ReportCustomerModal from "../ReportCustomerPage/ReportCustomerPage";
 import ProductContainer from "./PendingProductContainer"; 
 import "./PendingOrdersPage.css";
 
-const UserDropdown = ({ username, handleLogout }) => {
+const UserDropdown = ({
+  username,
+  handleLogout,
+  navigateToProfile,
+  openReportModal,
+  openReportCustomerModal,
+  isCustomer,
+  isSeller
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -14,6 +24,31 @@ const UserDropdown = ({ username, handleLogout }) => {
       </div>
       {isOpen && (
         <div className="dropdown-menu">
+          <button className="profile-button-dropdown" onClick={() => {
+            setIsOpen(false);
+            navigateToProfile && navigateToProfile();
+          }}>
+            Ažuriraj profil
+          </button>
+
+          {isCustomer && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportModal && openReportModal();
+            }}>
+              Prijavi prodavca
+            </button>
+          )}
+
+          {isSeller && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportCustomerModal && openReportCustomerModal();
+            }}>
+              Prijavi kupca
+            </button>
+          )}
+
           <button className="logout-button-dropdown" onClick={handleLogout}>
             Logout
           </button>
@@ -67,10 +102,47 @@ export default function PendingOrdersPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    setCurrentUser(null);
-    navigate("/", { replace: true });
+    logoutAndRedirect(navigate);
   };
+
+  const navigateToProfile = () => {
+    navigate('/profile');
+  };
+
+  const openReportModal = () => {
+    navigate('/products', { state: { openReportModal: true } });
+  };
+
+  const openReportCustomerModal = () => {
+    setIsReportCustomerModalOpen(true);
+  };
+
+  const [isReportCustomerModalOpen, setIsReportCustomerModalOpen] = useState(false);
+  const [buyersForReport, setBuyersForReport] = useState([]);
+
+  const closeReportCustomerModal = () => setIsReportCustomerModalOpen(false);
+
+  useEffect(() => {
+    const fetchBuyers = async () => {
+      if (!currentUser || currentUser.role !== 'PRODAVAC' || !isReportCustomerModalOpen) return;
+      try {
+        const res = await fetch(`http://localhost:3000/api/buyers-for-report/${currentUser.id}`, { headers: { 'Content-Type': 'application/json' } });
+        if (res.ok) {
+          const data = await res.json();
+          setBuyersForReport(data);
+        } else {
+          setBuyersForReport([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setBuyersForReport([]);
+      } finally {
+        
+      }
+    };
+
+    fetchBuyers();
+  }, [currentUser, isReportCustomerModalOpen]);
 
   return (
     <div id="pending-orders-page">
@@ -82,20 +154,42 @@ export default function PendingOrdersPage() {
             Home
           </button>
 
+          <button
+            className="nav-button users-button"
+            onClick={() => navigate("/users")}
+          >
+            Users
+          </button>
+
           {currentUser && currentUser.role === "PRODAVAC" && (
-            <button
-              className="nav-button offers-button"
-              onClick={() => navigate("/offers")}
-            >
-              Offers
-            </button>
+            <>
+              <button
+                className="nav-button offers-button"
+                onClick={() => navigate("/offers")}
+              >
+                Offers
+              </button>
+
+              <button className="nav-button orders-nav-button" onClick={() => navigate("/orders") }>
+               Requests
+              </button>
+
+              <button
+                className="nav-button sold-button"
+                onClick={() => navigate("/sold-products")}
+              >
+                Sold
+              </button>
+            </>
           )}
 
-            {currentUser && currentUser.role === "PRODAVAC" && (
-                <button className="nav-button orders-nav-button" onClick={() => navigate("/orders")}>
-                 Requests
-                </button>
-              )}
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-reviews")}>My Reviews</button>
+            ) : currentUser.role === "PRODAVAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-seller-reviews")}>My Reviews</button>
+            ) : null
+          )}
         </div>
 
         <div className="header-right">
@@ -109,7 +203,15 @@ export default function PendingOrdersPage() {
           )}
 
   {currentUser && (
-   <UserDropdown username={currentUser.username} handleLogout={handleLogout} />
+   <UserDropdown
+     username={currentUser.username}
+     handleLogout={handleLogout}
+     navigateToProfile={navigateToProfile}
+     openReportModal={openReportModal}
+     openReportCustomerModal={openReportCustomerModal}
+     isCustomer={currentUser.role === 'KUPAC'}
+     isSeller={currentUser.role === 'PRODAVAC'}
+   />
    )}
 </div>
       </header>
@@ -122,6 +224,13 @@ export default function PendingOrdersPage() {
             onReject={handleReject}
         />
       </div>
+      {currentUser && currentUser.role === 'PRODAVAC' && (
+        <ReportCustomerModal
+          isOpen={isReportCustomerModalOpen}
+          onClose={closeReportCustomerModal}
+          buyers={buyersForReport}
+        />
+      )}
     </div>
   );
 }

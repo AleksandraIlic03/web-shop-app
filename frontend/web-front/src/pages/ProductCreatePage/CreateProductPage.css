@@ -114,18 +114,26 @@
 .form-actions {
   display: flex;
   gap: 15px;
-  margin-top: 30px;
+  margin-top: 12px; /* nudged up from 30px */
+  align-items: center; /* ensure buttons align vertically */
+  justify-content: center;
 }
 
 .submit-button,
 .back-button {
-  flex: 1;
+  /* Use the same dimensions as the form submit button */
+  /* fixed identical size */
+  width: 360px;
+  height: 56px;
   padding: 12px 24px;
   border: none;
-  font-size: 16px;
+  font-size: 18px;
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  display: inline-block;
+  box-sizing: border-box;
+  line-height: 20px; /* vertically center text */
 }
 
 .submit-button {

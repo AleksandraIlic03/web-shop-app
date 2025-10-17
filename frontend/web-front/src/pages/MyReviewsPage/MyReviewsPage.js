@@ -2,6 +2,62 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./MyReviewsPage.css";
+import "../ProductsPage/ProductsPage.css";
+import logoutAndRedirect from "../../utils/logout";
+import ReportSellerModal from "../ReportSellerPage/ReportSellerPage.js";
+
+const UserDropdown = ({
+  username,
+  handleLogout,
+  navigateToProfile,
+  openReportModal,
+  openReportCustomerModal,
+  isCustomer,
+  isSeller
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="user-dropdown">
+      <div className="dropdown-toggle" onClick={() => setIsOpen(!isOpen)}>
+        <span className="user-name">{username}</span>
+        <span className="dropdown-arrow">{isOpen ? '▲' : '▼'}</span>
+      </div>
+      {isOpen && (
+        <div className="dropdown-menu">
+          <button className="profile-button-dropdown" onClick={() => {
+            setIsOpen(false);
+            navigateToProfile && navigateToProfile();
+          }}>
+            Ažuriraj profil
+          </button>
+
+          {isCustomer && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportModal && openReportModal();
+            }}>
+              Prijavi prodavca
+            </button>
+          )}
+
+          {isSeller && (
+            <button className="report-button-dropdown" onClick={() => {
+              setIsOpen(false);
+              openReportCustomerModal && openReportCustomerModal();
+            }}>
+              Prijavi kupca
+            </button>
+          )}
+
+          <button className="logout-button-dropdown" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default function MyReviewsPage() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -9,7 +65,61 @@ export default function MyReviewsPage() {
   const [reviewsReceived, setReviewsReceived] = useState([]);
   const [sellers, setSellers] = useState({});
   const [products, setProducts] = useState({});
+  const [activeTab, setActiveTab] = useState('given'); 
   const navigate = useNavigate();
+
+  const navigateHome = () => {
+    if (currentUser) {
+      if (currentUser.role === 'PRODAVAC') {
+        navigate('/products', { state: { sellerId: currentUser.id } });
+      } else {
+        navigate('/products');
+      }
+    } else {
+      navigate('/');
+    }
+  };
+
+  const handleLogout = () => {
+    logoutAndRedirect(navigate);
+  };
+
+  const navigateToProfile = () => {
+    navigate('/profile');
+  };
+
+  const openReportModal = () => {
+    setIsReportSellerModalOpen(true);
+  };
+
+  const openReportCustomerModal = () => {
+    navigate('/products', { state: { openReportCustomerModal: true } });
+  };
+
+  const [isReportSellerModalOpen, setIsReportSellerModalOpen] = useState(false);
+  const [sellersForReport, setSellersForReport] = useState([]);
+
+  const closeReportSellerModal = () => setIsReportSellerModalOpen(false);
+
+  useEffect(() => {
+    const fetchSellers = async () => {
+      if (!currentUser || currentUser.role !== 'KUPAC' || !isReportSellerModalOpen) return;
+      try {
+        const res = await fetch(`http://localhost:3000/api/sellers-for-report/${currentUser.id}`, { headers: { 'Content-Type': 'application/json' } });
+        if (res.ok) {
+          const data = await res.json();
+          setSellersForReport(data);
+        } else {
+          setSellersForReport([]);
+        }
+      } catch (e) {
+        console.error(e);
+        setSellersForReport([]);
+      }
+    };
+
+    fetchSellers();
+  }, [currentUser, isReportSellerModalOpen]);
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("currentUser"));
@@ -113,18 +223,76 @@ export default function MyReviewsPage() {
   }
 
   return (
-    <div className="my-reviews-page">
-      <button 
-        className="back-button" 
-        onClick={() => navigate("/products")}
-      >
-        ← Nazad
-      </button>
+    <div className="my-reviews-page" style={{ padding: '90px 20px 20px' }}>
+      <header className="products-header">
+        <div className="header-left">
+          <span className="logo-text">WebShop</span>
+
+          <button className="nav-button home-button" onClick={navigateHome}>
+            Home
+          </button>
+
+          <button className="nav-button users-button" onClick={() => navigate("/users")}>Users</button>
+
+          {currentUser && currentUser.role === "PRODAVAC" && (
+            <>
+              <button className="nav-button offers-button" onClick={() => navigate("/offers")}>Offers</button>
+              <button className="nav-button orders-nav-button" onClick={() => navigate("/orders") }>Requests</button>
+              <button className="nav-button sold-button" onClick={() => navigate("/sold-products")}>Sold</button>
+            </>
+          )}
+
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-reviews")}>My Reviews</button>
+            ) : currentUser.role === "PRODAVAC" ? (
+              <button className="nav-button my-reviews-button" onClick={() => navigate("/my-seller-reviews")}>My Reviews</button>
+            ) : null
+          )}
+        </div>
+
+        <div className="header-right">
+          {currentUser && currentUser.role === "KUPAC" && (
+            <button className="nav-button cart-button" onClick={() => navigate("/purchases")}>🛒</button>
+          )}
+
+          {currentUser && (
+            <UserDropdown
+              username={currentUser.username}
+              handleLogout={handleLogout}
+              navigateToProfile={navigateToProfile}
+              openReportModal={openReportModal}
+              openReportCustomerModal={openReportCustomerModal}
+              isCustomer={currentUser.role === 'KUPAC'}
+              isSeller={currentUser.role === 'PRODAVAC'}
+            />
+          )}
+        </div>
+      </header>
+
+      {currentUser && currentUser.role === 'KUPAC' && (
+        <ReportSellerModal
+          isOpen={isReportSellerModalOpen}
+          onClose={closeReportSellerModal}
+          sellers={sellersForReport}
+          reportType={'seller'}
+        />
+      )}
 
       <h1>Moje recenzije</h1>
 
-      <div className="reviews-given-section">
-        <h2>Recenzije koje sam dao prodavcima ({reviewsGiven.length})</h2>
+      <div className="reviews-tabs">
+        <button className={`reviews-tab ${activeTab === 'given' ? 'active' : ''}`} onClick={() => setActiveTab('given')}>
+          Recenzije koje sam dao prodavcima
+        </button>
+        <button className={`reviews-tab ${activeTab === 'received' ? 'active' : ''}`} onClick={() => setActiveTab('received')}>
+          Recenzije od prodavaca
+        </button>
+      </div>
+
+      {activeTab === 'given' && (
+        <div className="reviews-given-section">
+          <h2>Recenzije koje sam dao prodavcima ({reviewsGiven.length})</h2>
 
         {reviewsGiven.length === 0 ? (
           <p className="no-reviews">Još niste ostavili nijednu recenziju.</p>
@@ -163,10 +331,12 @@ export default function MyReviewsPage() {
             })}
           </div>
         )}
-      </div>
+        </div>
+      )}
 
-      <div className="reviews-received-section">
-        <h2>Recenzije od prodavaca ({reviewsReceived.length})</h2>
+      {activeTab === 'received' && (
+        <div className="reviews-received-section">
+          <h2>Recenzije od prodavaca ({reviewsReceived.length})</h2>
         <p className="filter-note">* Prikazane su samo recenzije od prodavaca kojima ste i vi dali recenziju</p>
 
         {reviewsReceived.length === 0 ? (
@@ -207,6 +377,7 @@ export default function MyReviewsPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

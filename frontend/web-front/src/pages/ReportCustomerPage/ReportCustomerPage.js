@@ -7,7 +7,7 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
     productId: '',
     reason: '',
     description: '',
-    images: []
+    // images removed per UX request
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,53 +85,7 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
   };
 
   // Upload slika
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    
-    if (files.length + formData.images.length > 5) {
-      setErrors(prev => ({
-        ...prev,
-        images: 'Možete dodati maksimalno 5 slika'
-      }));
-      return;
-    }
-
-    const imagePromises = files.map(file => {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          resolve({
-            file,
-            preview: URL.createObjectURL(file),
-            base64: reader.result
-          });
-        };
-        reader.readAsDataURL(file);
-      });
-    });
-
-    Promise.all(imagePromises).then(images => {
-      setFormData(prev => ({
-        ...prev,
-        images: [...prev.images, ...images]
-      }));
-    });
-
-    if (errors.images) {
-      setErrors(prev => ({
-        ...prev,
-        images: ''
-      }));
-    }
-  };
-
-  // Uklanjanje slike
-  const removeImage = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index)
-    }));
-  };
+  // image upload removed
 
   // Submit forme
   const handleSubmit = async () => {
@@ -147,11 +101,10 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
       // PRODAVAC prijavljuje KUPCA
       const reportData = {
         buyerId: formData.buyerId,           // Odabrani kupac
-        sellerId: currentUser.id,             // Trenutni korisnik je prodavac
+        sellerId: currentUser.id,            // Trenutni korisnik je prodavac
         productId: formData.productId || null,
         reason: formData.reason,
-        description: formData.description,
-        images: formData.images.map(img => img.base64)
+        description: formData.description
       };
 
       console.log('Šaljem prijavu kupca:', reportData);
@@ -268,7 +221,7 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
                   .find(b => b.id === formData.buyerId)
                   ?.products?.map(product => (
                     <option key={product.id} value={product.id}>
-                      {product.name} (ID: {product.id})
+                      {product.name}
                     </option>
                   ))}
               </select>
@@ -322,40 +275,7 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
               )}
             </div>
 
-            {/* 5. Upload slika */}
-            <div className="form-group">
-              <label>
-                Dodajte slike (opciono, maksimalno 5)
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageUpload}
-                disabled={formData.images.length >= 5}
-              />
-              {errors.images && (
-                <span className="error-text">{errors.images}</span>
-              )}
-              
-              {/* Preview slika */}
-              {formData.images.length > 0 && (
-                <div className="image-preview-container">
-                  {formData.images.map((image, index) => (
-                    <div key={index} className="image-preview">
-                      <img src={image.preview} alt={`Preview ${index + 1}`} />
-                      <button
-                        type="button"
-                        className="remove-image-button"
-                        onClick={() => removeImage(index)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Image upload removed per design */}
 
             {/* Submit dugme */}
             <div className="form-actions">

@@ -14,15 +14,23 @@
 }
 
 #forma .submit-dugme {
-  padding: 0.5rem 1rem;
+  /* Match the Create page buttons: identical padding, font-size and radius */
+  padding: 12px 24px;
   border: none;
-  font-size: 1rem;
+  font-size: 18px;
   border-radius: 8px;
   background-color: #251318;
   color: #fff;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  margin-top: 20px;
+  margin-top: 0;
+  display: inline-block;
+  /* fixed dimensions to match create page buttons */
+  width: 70px;
+  height: 56px;
+  box-sizing: border-box;
+  line-height: 70px; /* center text vertically */
+  vertical-align: middle;
 }
 
 #forma .submit-dugme:hover {

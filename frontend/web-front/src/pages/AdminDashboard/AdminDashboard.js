@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./AdminDashboard.css";
+import logoutAndRedirect from "../../utils/logout";
 
 const UserDropdown = ({ username, handleLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -76,9 +77,21 @@ export default function AdminDashboard() {
 
     try {
       const newBlockedStatus = !currentBlockedStatus;
-      await axios.put(`http://localhost:3000/user/${userId}/block`, {
+      const response = await axios.put(`http://localhost:3000/user/${userId}/block`, {
         blocked: newBlockedStatus
       });
+      
+      // Ako je blokirani/odblokirani korisnik trenutno ulogovan negde, osveži njegove podatke
+      const updatedUser = response.data;
+      const storedUser = localStorage.getItem("currentUser");
+      if (storedUser) {
+        const currentStoredUser = JSON.parse(storedUser);
+        if (currentStoredUser.id === userId) {
+          // Ažuriraj blocked status u localStorage
+          currentStoredUser.blocked = updatedUser.blocked;
+          localStorage.setItem("currentUser", JSON.stringify(currentStoredUser));
+        }
+      }
       
       alert(newBlockedStatus ? "Korisnik je uspešno blokiran!" : "Korisnik je uspešno odblokiran!");
       loadUsers(); 
@@ -125,8 +138,7 @@ export default function AdminDashboard() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    navigate("/");
+    logoutAndRedirect(navigate);
   };
 
   return (
@@ -139,21 +151,21 @@ export default function AdminDashboard() {
             className="nav-button"
             onClick={handleLogout}
           >
-            Home
+            Users
           </button>
 
           <button
             className="nav-button"
             onClick={() => navigate("/admin/reviews")}
           >
-            Recenzije
+            Reviews
           </button>
 
           <button
             className="nav-button"
             onClick={() => navigate("/admin/suspicious")}
           >
-            Sumnjivi korisnici
+            Suspicious Users
           </button>
         </div>
 

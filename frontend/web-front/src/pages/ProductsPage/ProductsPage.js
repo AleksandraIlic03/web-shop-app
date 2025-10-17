@@ -6,13 +6,14 @@ import { useProductsList } from "../../hooks/useProductsList";
 import ReportSellerModal from "../ReportSellerPage/ReportSellerPage.js"; 
 import ReportCustomerModal from "../ReportCustomerPage/ReportCustomerPage.js";
 import "./ProductsPage.css";
+import logoutAndRedirect from "../../utils/logout";
 
 const UserDropdown = ({ 
   username, 
   handleLogout, 
   navigateToProfile, 
   openReportModal, 
-  openReportCustomerModal, // Nova funkcija za prijavu kupaca
+  openReportCustomerModal, 
   isCustomer,
   isSeller
 }) => {
@@ -34,7 +35,6 @@ const UserDropdown = ({
             Ažuriraj profil
           </button>
           
-          {/* Opcija za prijavu prodavca - samo za kupce */}
           {isCustomer && (
             <button className="report-button-dropdown" onClick={() => {
               setIsOpen(false);
@@ -44,11 +44,10 @@ const UserDropdown = ({
             </button>
           )}
           
-          {/* Opcija za prijavu kupca - samo za prodavce */}
           {isSeller && (
             <button className="report-button-dropdown" onClick={() => {
               setIsOpen(false);
-              openReportCustomerModal(); // Koristi novu funkciju
+              openReportCustomerModal(); 
             }}>
               Prijavi kupca
             </button>
@@ -78,11 +77,11 @@ export default function ProductsPage() {
   });
   
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [isReportCustomerModalOpen, setIsReportCustomerModalOpen] = useState(false); // Poseban modal za prijavu kupaca
+  const [isReportCustomerModalOpen, setIsReportCustomerModalOpen] = useState(false); 
   const [sellersForReport, setSellersForReport] = useState([]);
-  const [buyersForReport, setBuyersForReport] = useState([]); // Novo za prodavce
+  const [buyersForReport, setBuyersForReport] = useState([]); 
   const [loadingSellers, setLoadingSellers] = useState(false);
-  const [loadingBuyers, setLoadingBuyers] = useState(false); // Novo za prodavce
+  const [loadingBuyers, setLoadingBuyers] = useState(false);
   
   const [availableCities, setAvailableCities] = useState([]);
   
@@ -97,7 +96,7 @@ export default function ProductsPage() {
     setCurrentUser(user);
   }, []);
 
-  // Učitavanje kategorija iz backend-a
+  
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -171,7 +170,6 @@ export default function ProductsPage() {
     fetchSellers();
   }, [currentUser, isReportModalOpen]); 
 
-  // Učitavanje kupaca za prijavu - prodavci prijavljuju kupce
   useEffect(() => {
     const fetchBuyers = async () => {
       if (currentUser && currentUser.role === "PRODAVAC") {
@@ -202,13 +200,10 @@ export default function ProductsPage() {
     };
 
     fetchBuyers();
-  }, [currentUser, isReportCustomerModalOpen]); // Koristi novi state
+  }, [currentUser, isReportCustomerModalOpen]); 
 
   const handleLogout = () => {
-    localStorage.removeItem("currentUser");
-    localStorage.removeItem("authToken");
-    setCurrentUser(null);
-    navigate("/", { replace: true });
+    logoutAndRedirect(navigate);
   };
 
   const toggleFilter = () => {
@@ -306,7 +301,6 @@ export default function ProductsPage() {
     setCurrentPage(1);
   };
 
-  // Paginacija logika
   const indexOfLastProduct = currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
   const currentProducts = products.slice(indexOfFirstProduct, indexOfLastProduct);
@@ -353,26 +347,22 @@ export default function ProductsPage() {
 
           <button
             className="nav-button home-button"
-            onClick={() => navigate("/products")}
+            onClick={() => {
+             
+              if (!currentUser) {
+                navigate('/');
+              }
+            }}
           >
             Home
           </button>
 
           <button
             className="nav-button users-button"
-            onClick={() => navigate("/users")}
+            onClick={() => navigate("/users", { state: { from: 'productsHeader' } })}
           >
             Users
           </button>
-
-          {currentUser && currentUser.role === "KUPAC" && (
-            <button
-              className="nav-button my-reviews-button"
-              onClick={() => navigate("/my-reviews")}
-            >
-              My Reviews
-            </button>
-          )}
 
           {currentUser && currentUser.role === "PRODAVAC" && (
             <>
@@ -394,13 +384,25 @@ export default function ProductsPage() {
               >
                 Sold
               </button>
+            </>
+          )}
+
+          {currentUser && (
+            currentUser.role === "KUPAC" ? (
+              <button
+                className="nav-button my-reviews-button"
+                onClick={() => navigate("/my-reviews")}
+              >
+                My Reviews
+              </button>
+            ) : currentUser.role === "PRODAVAC" ? (
               <button
                 className="nav-button my-reviews-button"
                 onClick={() => navigate("/my-seller-reviews")}
               >
                 My Reviews
               </button>
-            </>
+            ) : null
           )}
         </div>
 
@@ -605,7 +607,6 @@ export default function ProductsPage() {
         </button>
       )}
 
-      {/* Modal za prijavu prodavca (kupac prijavljuje prodavca) */}
       {currentUser && currentUser.role === "KUPAC" && (
         <ReportSellerModal
           isOpen={isReportModalOpen}
@@ -616,7 +617,6 @@ export default function ProductsPage() {
         />
       )}
 
-      {/* Modal za prijavu kupca (prodavac prijavljuje kupca) */}
       {currentUser && currentUser.role === "PRODAVAC" && (
         <ReportCustomerModal
           isOpen={isReportCustomerModalOpen}
