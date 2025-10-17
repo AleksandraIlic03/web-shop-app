@@ -135,7 +135,6 @@ export default function SellerProfilePage() {
                     alt={product.name}
                     className="product-image"
                     onError={(e) => {
-                      console.log('Greška pri učitavanju slike:', product.image);
                       e.target.src = 'http://localhost:3000/data/imagesOfProducts/default.jpg';
                     }}
                   />

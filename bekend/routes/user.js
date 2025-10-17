@@ -132,6 +132,12 @@ router.get('/check-email/:email', (req, res) => {
   res.json({ exists });
 });
 
+router.get('/check-phone/:phone', (req, res) => {
+  const { phone } = req.params;
+  const exists = dao.findByPhone(phone) !== null;
+  res.json({ exists });
+});
+
 router.get('/available-images', (req, res) => {
   try {
     const imagesDirectory = path.join(__dirname, '../data/imagesOfProducts');
@@ -222,6 +228,14 @@ router.put('/:id/basic', (req, res) => {
       about: about !== undefined ? about : user.about,
       profileImage: profileImage !== undefined ? profileImage : user.profileImage,
     };
+    
+    // If phoneNumber is being changed, ensure it's unique
+    if (phoneNumber !== undefined && phoneNumber !== user.phoneNumber) {
+      const existing = dao.findByPhone(phoneNumber);
+      if (existing && existing.id !== user.id) {
+        return res.status(409).json({ message: "Broj telefona već postoji" });
+      }
+    }
     
     const updatedUser = dao.updateUser(id, updatedFields);
     

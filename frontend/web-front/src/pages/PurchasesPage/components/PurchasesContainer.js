@@ -47,7 +47,6 @@ export default function PurchasesContainer({ products }) {
                 alt={p.name}
                 className="purchase-image"
                 onError={(e) => {
-                  console.log('Greška pri učitavanju slike:', p.image);
                   e.target.src = 'http://localhost:3000/data/imagesOfProducts/default.jpg';
                 }}
               />

@@ -20,8 +20,23 @@ export default function RateBuyerPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const productRes = await axios.get(`http://localhost:3000/products/${productId}`);
-        setProduct(productRes.data);
+        try {
+          const productRes = await axios.get(`http://localhost:3000/products/${productId}`);
+          setProduct(productRes.data);
+        } catch (err) {
+          if (err.response && err.response.status === 404) {
+            try {
+              const allRes = await axios.get(`http://localhost:3000/products/debug`);
+              const found = (allRes.data || []).find(p => String(p.id) === String(productId));
+              if (found) setProduct(found);
+              else throw err;
+            } catch (err2) {
+              throw err; // rethrow original
+            }
+          } else {
+            throw err;
+          }
+        }
 
         const buyerRes = await axios.get(`http://localhost:3000/user/${buyerId}`);
         setBuyer(buyerRes.data);

@@ -38,24 +38,25 @@ export default function PurchasesPage() {
   const loadMyPurchases = useCallback(async () => {
     try {
       setLoading(true);
-      
-      const response = await fetch('http://localhost:3000/products');
+      const response = await fetch('http://localhost:3000/products/debug');
       const allProducts = await response.json();
-      
-      console.log('Svi proizvodi:', allProducts);
-      console.log('Moj ID:', currentUser.id);
-      
-      // Filtriraj moje kupovine
+
+      try {
+        allProducts.forEach(p => console.log(`${p.id} | ${p.name} | status='${p.status}' | buyerId=${p.buyerId} | deleted=${p.deleted}`));
+      } catch (logErr) {
+        console.error('Error logging products:', logErr);
+      }
+
       const myPurchases = allProducts.filter(product => {
-        const buyerIdMatch = product.buyerId === currentUser.id.toString() || product.buyerId === currentUser.id;
-        const isValidStatus = product.status === 'Prodato' || product.status === 'Obrada';
-        console.log(`${product.name}: buyerMatch=${buyerIdMatch}, statusMatch=${isValidStatus}`);
+        const prodBuyerId = product.buyerId != null ? product.buyerId.toString() : '';
+        const currentIdStr = currentUser && currentUser.id != null ? currentUser.id.toString() : '';
+        const buyerIdMatch = prodBuyerId === currentIdStr;
+        const status = (product.status || '').toString().trim().toLowerCase();
+        const isValidStatus = status === 'prodato' || status === 'obrada';
         return buyerIdMatch && isValidStatus;
       });
       
-      console.log('Moje kupovine:', myPurchases);
 
-      // Učitaj sve recenzije koje je ovaj kupac ostavio
       try {
         const reviewsResponse = await fetch(`http://localhost:3000/reviews/buyer/${currentUser.id}`);
         const userReviews = await reviewsResponse.json();
@@ -68,7 +69,6 @@ export default function PurchasesPage() {
         
         setProducts(purchasesWithReviewFlag);
       } catch (reviewError) {
-        console.log('Greška pri učitavanju recenzija, koristim proizvode bez flagova:', reviewError);
         setProducts(myPurchases);
       }
       

@@ -204,9 +204,9 @@ html, body {
 
 .filter-sidebar {
   position: fixed;
-  top: 82px;
+  top: 77px;
   right: 0;
-  height: calc(100vh - 82px); 
+  height: calc(100vh - 77px); 
   width: 320px; 
   background-color: #FDFBF8;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);

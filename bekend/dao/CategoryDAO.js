@@ -11,7 +11,6 @@ class CategoryDAO {
 
   loadCategories() {
     if (!fs.existsSync(this.filePath)) {
-      // Kreiraj fajl sa default kategorijama
       this.initializeDefaultCategories();
       return;
     }

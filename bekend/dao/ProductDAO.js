@@ -453,12 +453,13 @@ class ProductDAO {
       throw new Error("Proizvod nije pronađen");
     }
 
-    product.isAuctionActive = false;
-    product.status = "Obrada"; 
-    product.buyerId = product.currentBidder;
-    
+  product.isAuctionActive = false;
+  // mark auction finished and record winner as buyer
+  product.status = "Obrada";
+  product.buyerId = product.currentBidder;
 
-    this.saveProducts();
+  // persist changes
+  this.saveProducts();
 
     const userDAO = new UserDAO();
 

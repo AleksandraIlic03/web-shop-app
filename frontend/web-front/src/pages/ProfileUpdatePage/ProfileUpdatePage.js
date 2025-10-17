@@ -116,7 +116,6 @@ export default function ProfileUpdatePage() {
       
         const compressedImage = canvas.toDataURL("image/jpeg", 0.7);
         
-        console.log(`Original size: ${event.target.result.length}, Compressed size: ${compressedImage.length}`);
         
        
         setFormData({
@@ -169,7 +168,6 @@ export default function ProfileUpdatePage() {
       
     
       if (dataToSend.profileImage && dataToSend.profileImage.length > 1000000) {
-        console.log("Velika slika, dodatno kompresovanje...");
        
         const img = new Image();
         img.onload = async () => {
@@ -419,6 +417,25 @@ export default function ProfileUpdatePage() {
               
               {showSecureFields && (
                 <form className="secure-info-form" onSubmit={handleSecureInfoUpdate}>
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label>Trenutno korisničko ime:</label>
+                      <input
+                        type="text"
+                        value={currentUser?.username || ""}
+                        disabled
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label>Trenutni email:</label>
+                      <input
+                        type="email"
+                        value={currentUser?.email || ""}
+                        disabled
+                      />
+                    </div>
+                  </div>
                   <div className="form-row">
                     <div className="form-group full-width">
                       <label>Trenutna lozinka: *</label>

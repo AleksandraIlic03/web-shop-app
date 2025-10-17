@@ -143,6 +143,10 @@ class UserDAO {
       throw new Error("Email adresa već postoji");
     }
     
+    if (userData.phoneNumber && this.findByPhone(userData.phoneNumber)) {
+      throw new Error("Broj telefona već postoji");
+    }
+    
     const nextId = this.getNextId();
     
     const newUser = new User(
@@ -197,6 +201,10 @@ class UserDAO {
   
   findByEmail(email) {
     return email ? Object.values(this.users).find(u => u.email === email) || null : null;
+  }
+
+  findByPhone(phone) {
+    return phone ? Object.values(this.users).find(u => (u.phoneNumber || '') === phone) || null : null;
   }
 
   authenticate(username, password) {

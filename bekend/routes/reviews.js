@@ -37,6 +37,17 @@ router.post('/', authenticateUser, (req, res) => {
             return res.status(400).json({ error: 'Nedostaju obavezni podaci' });
         }
 
+       
+        const isBuyerReviewingSeller = req.user.role === 'KUPAC' && reviewDAO.canUserReviewSeller(korisnikDaoRecenziju, reviewedUserId, productId);
+        const isSellerReviewingBuyer = req.user.role === 'PRODAVAC' && reviewDAO.canSellerReviewBuyer(korisnikDaoRecenziju, reviewedUserId, productId);
+
+        if (!isBuyerReviewingSeller && !isSellerReviewingBuyer) {
+            return res.status(403).json({ error: 'Nemate pravo da ocenite ovog prodavca za dati proizvod' });
+        }
+
+        // Determine review type based on who is being reviewed
+        const reviewType = (req.user.role === 'KUPAC') ? 'PRODAVAC' : 'KUPAC';
+
         const review = new Review(
             null,
             rating,
@@ -44,9 +55,8 @@ router.post('/', authenticateUser, (req, res) => {
             korisnikDaoRecenziju,
             reviewedUserId,
             productId,
-            'PRODAVAC'
+            reviewType
         );
-
 
         const savedReview = reviewDAO.addReview(review);
 

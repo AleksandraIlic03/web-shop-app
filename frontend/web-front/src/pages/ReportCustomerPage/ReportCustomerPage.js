@@ -22,14 +22,7 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
     'Ostalo'
   ];
 
-  // Debug log
-  useEffect(() => {
-    if (isOpen) {
-      console.log('ReportCustomerModal otvoren:', {
-        buyers
-      });
-    }
-  }, [isOpen, buyers]);
+  
 
   useEffect(() => {
     if (!isOpen) {
@@ -107,7 +100,6 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
         description: formData.description
       };
 
-      console.log('Šaljem prijavu kupca:', reportData);
 
       // API poziv za prijavu kupca
       const response = await fetch('http://localhost:3000/api/reports/seller', {
@@ -123,9 +115,6 @@ const ReportCustomerModal = ({ isOpen, onClose, buyers }) => {
         throw new Error(errorData.error || 'Greška pri slanju prijave');
       }
 
-      const result = await response.json();
-      console.log('Prijava uspešno poslata:', result);
-      
       setSubmitSuccess(true);
       
       // Zatvori modal nakon 2 sekunde

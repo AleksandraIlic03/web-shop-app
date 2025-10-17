@@ -114,11 +114,14 @@ class ReviewDAO {
         if (this.hasUserReviewedProduct(buyerId, productId)) {
             return false;
         }
-        
-        return product && 
-               product.status === 'Prodato' && 
-               product.buyerId === buyerId && 
-               product.sellerId === sellerId;
+        // allow reviews when product is marked as sold (Prodato)
+        // or when auction just ended and product is in 'Obrada' but buyer is recorded
+        if (!product) return false;
+
+        const effectiveBuyerId = product.buyerId || product.currentBidder;
+        const acceptableStatus = product.status === 'Prodato';
+
+        return acceptableStatus && String(effectiveBuyerId) === String(buyerId) && String(product.sellerId) === String(sellerId);
     }
 
     canSellerReviewBuyer(sellerId, buyerId, productId) {
@@ -132,13 +135,12 @@ class ReviewDAO {
         if (this.hasUserReviewedProduct(sellerId, productId)) {
             return false;
         }
-        
-        const result = product && 
-               product.status === 'Prodato' && 
-               product.buyerId === buyerId && 
-               product.sellerId === sellerId;
-        
-        return result;
+        if (!product) return false;
+
+        const effectiveBuyerId = product.buyerId || product.currentBidder;
+        const acceptableStatus = product.status === 'Prodato' || (product.status === 'Obrada' && effectiveBuyerId);
+
+        return acceptableStatus && String(effectiveBuyerId) === String(buyerId) && String(product.sellerId) === String(sellerId);
     }
 }
 

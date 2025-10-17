@@ -3,3 +3,4 @@
 3;Nameštaj
 4;Torbe
 5;Automobili
+6;Šminka

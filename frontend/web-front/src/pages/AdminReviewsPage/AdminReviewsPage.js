@@ -174,9 +174,18 @@ export default function AdminReviewsPage() {
 
           <button
             className="nav-button"
+            onClick={() => navigate("/admin/reviews")}
           >
             Reviews
           </button>
+          
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Reports
+          </button>
+
 
           <button
             className="nav-button"

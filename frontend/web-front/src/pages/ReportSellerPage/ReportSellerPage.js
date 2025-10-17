@@ -4,16 +4,7 @@ import './ReportSellerPage.css';
 const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'seller' }) => {
   const usersToReport = reportType === 'seller' ? sellers : buyers;
   
-  useEffect(() => {
-    if (isOpen) {
-      console.log('ReportSellerModal otvoren:', {
-        reportType,
-        sellers,
-        buyers,
-        usersToReport
-      });
-    }
-  }, [isOpen, reportType, sellers, buyers, usersToReport]);
+
   
   const [formData, setFormData] = useState({
     sellerId: '',
@@ -129,7 +120,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
         };
       }
 
-      console.log('Šaljem prijavu:', { reportType, reportData });
 
       const apiEndpoint = reportType === 'seller' 
         ? 'http://localhost:3000/api/reports'
@@ -148,9 +138,6 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
         throw new Error(errorData.error || 'Greška pri slanju prijave');
       }
 
-      const result = await response.json();
-      console.log('Prijava uspešno poslata:', result);
-      
       setSubmitSuccess(true);
       
       setTimeout(() => {
@@ -222,7 +209,7 @@ const ReportSellerModal = ({ isOpen, onClose, sellers, buyers, reportType = 'sel
                 <option value="">{selectUserPlaceholder}</option>
                 {usersToReport && usersToReport.map(user => (
                   <option key={user.id} value={user.id}>
-                    {user.name}
+                    {user.username}
                   </option>
                 ))}
               </select>

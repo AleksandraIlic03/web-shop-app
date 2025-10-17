@@ -14,9 +14,33 @@ router.get('/', (req, res) => {
   res.json(allProducts);
 });
 
+// Debug endpoint: return all products including logically deleted
+router.get('/debug', (req, res) => {
+  try {
+    const all = dao.findAllIncludingDeleted();
+    res.json(all);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 router.get('/requests', (req, res) => {
   dao.loadProducts();
   res.json(dao.findAllByStatus("Obrada"));
+});
+
+// GET /products/seller/:sellerId/sold?includeDeleted=true
+router.get('/seller/:sellerId/sold', (req, res) => {
+  try {
+    const includeDeleted = req.query.includeDeleted === 'true';
+    const all = dao.findAllIncludingDeleted();
+    const sellerId = req.params.sellerId;
+    const sold = all.filter(p => p.sellerId === sellerId && (p.status || '').toString().trim().toLowerCase() === 'prodato');
+    const result = includeDeleted ? sold : sold.filter(p => !p.deleted);
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 

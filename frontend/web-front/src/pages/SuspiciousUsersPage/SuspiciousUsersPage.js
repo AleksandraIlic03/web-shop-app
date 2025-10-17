@@ -124,11 +124,20 @@ export default function SuspiciousUsersPage() {
           >
             Reviews
           </button>
+          
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Reports
+          </button>
+
 
           <button
             className="nav-button"
+            onClick={() => navigate("/admin/suspicious")}
           >
-           Suspicious Users
+            Suspicious Users
           </button>
         </div>
 

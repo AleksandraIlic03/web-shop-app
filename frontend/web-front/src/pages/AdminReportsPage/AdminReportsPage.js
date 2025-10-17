@@ -140,30 +140,31 @@ export default function AdminReportsPage() {
           
           <button
             className="nav-button"
-            onClick={() => navigate('/admin/dashboard')}
+            onClick={() => navigate("/admin/dashboard")}
           >
-            Dashboard
+            Users
           </button>
 
           <button
             className="nav-button"
-            onClick={() => navigate('/admin/reviews')}
+            onClick={() => navigate("/admin/reviews")}
           >
-            Recenzije
+            Reviews
           </button>
+          
+          <button
+            className="nav-button"
+            onClick={() => navigate("/admin/reports")}
+          >
+            Reports
+          </button>
+
 
           <button
             className="nav-button"
-            onClick={() => navigate('/admin/reports')}
+            onClick={() => navigate("/admin/suspicious")}
           >
-            Prijave korisnika
-          </button>
-
-          <button
-            className="nav-button"
-            onClick={() => navigate('/admin/suspicious')}
-          >
-            Sumnjivi korisnici
+            Suspicious Users
           </button>
         </div>
 
@@ -176,6 +177,7 @@ export default function AdminReportsPage() {
           )}
         </div>
       </header>
+
 
       <div className="admin-content">
         <h1 className="admin-title">📋 Prijave korisnika</h1>

@@ -162,7 +162,6 @@ export default function BuyerProfilePage() {
                     alt={product.name}
                     className="purchase-image"
                     onError={(e) => {
-                      console.log('Image failed to load:', product.image);
                       e.target.src = 'http://localhost:3000/data/imagesOfProducts/default.jpg';
                     }}
                   />

@@ -14,13 +14,15 @@ export default function LoginPage() {
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [role, setRole] = useState("buyer");
-  
+
   const [usernameError, setUsernameError] = useState("");
   const [emailError, setEmailError] = useState("");
-  
+  const [phoneError, setPhoneError] = useState("");
+
   const [usernameTimer, setUsernameTimer] = useState(null);
   const [emailTimer, setEmailTimer] = useState(null);
-  
+  const [phoneTimer, setPhoneTimer] = useState(null);
+
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -41,33 +43,30 @@ export default function LoginPage() {
       const user = res.data;
       localStorage.setItem("currentUser", JSON.stringify(user));
 
-     
       if (user.role === "ADMINISTRATOR") {
         navigate("/admin");
       } else {
         navigate("/products");
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Neispravno korisničko ime ili lozinka"
-      );
+      setError(err.response?.data?.message || "Neispravno korisničko ime ili lozinka");
     }
   };
 
   const handleUsernameChange = (e) => {
     const value = e.target.value;
     setUsername(value);
-    
+
     if (usernameTimer) clearTimeout(usernameTimer);
-    
+
     if (!value) {
       setUsernameError("");
       return;
     }
-    
+
     const timer = setTimeout(async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/user/check-username/${value}`);
+        const res = await axios.get(`http://localhost:3000/user/check-username/${encodeURIComponent(value)}`);
         if (res.data.exists) {
           setUsernameError("Korisničko ime već postoji");
         } else {
@@ -76,24 +75,24 @@ export default function LoginPage() {
       } catch (err) {
       }
     }, 500);
-    
+
     setUsernameTimer(timer);
   };
-  
+
   const handleEmailChange = (e) => {
     const value = e.target.value;
     setEmail(value);
-    
+
     if (emailTimer) clearTimeout(emailTimer);
-    
+
     if (!value) {
       setEmailError("");
       return;
     }
-    
+
     const timer = setTimeout(async () => {
       try {
-        const res = await axios.get(`http://localhost:3000/user/check-email/${value}`);
+        const res = await axios.get(`http://localhost:3000/user/check-email/${encodeURIComponent(value)}`);
         if (res.data.exists) {
           setEmailError("Email adresa već postoji");
         } else {
@@ -102,8 +101,34 @@ export default function LoginPage() {
       } catch (err) {
       }
     }, 500);
-    
+
     setEmailTimer(timer);
+  };
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value;
+    setPhoneNumber(value);
+
+    if (phoneTimer) clearTimeout(phoneTimer);
+
+    if (!value) {
+      setPhoneError("");
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await axios.get(`http://localhost:3000/user/check-phone/${encodeURIComponent(value)}`);
+        if (res.data.exists) {
+          setPhoneError("Broj telefona već postoji");
+        } else {
+          setPhoneError("");
+        }
+      } catch (err) {
+      }
+    }, 500);
+
+    setPhoneTimer(timer);
   };
 
   const handleRegister = async (e) => {
@@ -119,8 +144,8 @@ export default function LoginPage() {
       setError("Lozinke se ne podudaraju");
       return;
     }
-    
-    if (usernameError || emailError) {
+
+    if (usernameError || emailError || phoneError) {
       setError("Molimo ispravite greške u formularu");
       return;
     }
@@ -135,15 +160,13 @@ export default function LoginPage() {
         phoneNumber,
         role,
       });
-      
+
       setIsLogin(true);
       setError("");
       resetForm();
       setError("Uspešno ste se registrovali. Molimo prijavite se.");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Došlo je do greške prilikom registracije"
-      );
+      setError(err.response?.data?.message || "Došlo je do greške prilikom registracije");
     }
   };
 
@@ -158,6 +181,7 @@ export default function LoginPage() {
     setRole("buyer");
     setUsernameError("");
     setEmailError("");
+    setPhoneError("");
   };
 
   const toggleForm = () => {
@@ -165,19 +189,20 @@ export default function LoginPage() {
     setError("");
     resetForm();
   };
-  
+
   useEffect(() => {
     return () => {
       if (usernameTimer) clearTimeout(usernameTimer);
       if (emailTimer) clearTimeout(emailTimer);
+      if (phoneTimer) clearTimeout(phoneTimer);
     };
-  }, [usernameTimer, emailTimer]);
+  }, [usernameTimer, emailTimer, phoneTimer]);
 
   return (
     <div className="login-page">
       <div className={`login-container ${isLogin ? "" : "register-container"}`}>
         <h1>{isLogin ? "Prijava" : "Registracija"}</h1>
-        
+
         {isLogin ? (
           <form onSubmit={handleLogin} className="login-form">
             <div className="form-group">
@@ -230,20 +255,10 @@ export default function LoginPage() {
                     />
                     Prodavac
                   </label>
-                  <label>
-                    <input
-                      type="radio"
-                      name="role"
-                      value="admin"
-                      checked={role === "admin"}
-                      onChange={() => setRole("admin")}
-                    />
-                    Administrator
-                  </label>
                 </div>
               </div>
             </div>
-            
+
             <div className="form-row">
               <div className="form-group">
                 <label>Ime:</label>
@@ -254,7 +269,7 @@ export default function LoginPage() {
                   placeholder="Ime"
                 />
               </div>
-              
+
               <div className="form-group">
                 <label>Prezime:</label>
                 <input
@@ -265,7 +280,7 @@ export default function LoginPage() {
                 />
               </div>
             </div>
-            
+
             <div className="form-row">
               <div className="form-group">
                 <label>Korisničko ime:</label>
@@ -278,18 +293,19 @@ export default function LoginPage() {
                 />
                 {usernameError && <div className="field-error">{usernameError}</div>}
               </div>
-              
+
               <div className="form-group">
                 <label>Broj telefona:</label>
                 <input
                   type="tel"
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  onChange={handlePhoneChange}
                   placeholder="Telefon"
                 />
+                {phoneError && <div className="field-error">{phoneError}</div>}
               </div>
             </div>
-            
+
             <div className="form-row">
               <div className="form-group">
                 <label>Lozinka:</label>
@@ -300,7 +316,7 @@ export default function LoginPage() {
                   placeholder="Lozinka"
                 />
               </div>
-              
+
               <div className="form-group">
                 <label>Potvrdi lozinku:</label>
                 <input
@@ -311,7 +327,7 @@ export default function LoginPage() {
                 />
               </div>
             </div>
-            
+
             <div className="form-row">
               <div className="form-group form-group-email">
                 <label>Email:</label>
@@ -325,9 +341,9 @@ export default function LoginPage() {
                 {emailError && <div className="field-error">{emailError}</div>}
               </div>
             </div>
-            
+
             {error && <div className="error">{error}</div>}
-            
+
             <div className="button-group">
               <button type="submit" className="register-button">Registruj se</button>
               <div className="login-prompt">

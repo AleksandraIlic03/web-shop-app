@@ -147,7 +147,7 @@ export default function AdminDashboard() {
             className="nav-button"
             onClick={handleLogout}
           >
-            Users
+            Home
           </button>
 
           <button
@@ -161,7 +161,7 @@ export default function AdminDashboard() {
             className="nav-button"
             onClick={() => navigate("/admin/reports")}
           >
-            Prijave korisnika
+            Reports
           </button>
 
           <button

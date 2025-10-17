@@ -88,30 +88,36 @@ export default function SoldProductsPage() {
     setCurrentUser(user);
   }, []);
 
+
   useEffect(() => {
     if (!currentUser) return;
 
     const loadSoldProducts = async () => {
       try {
-        const productsRes = await axios.get("http://localhost:3000/products");
-        const sold = productsRes.data.filter(
-          (p) => p.sellerId === currentUser.id && p.status === "Prodato"
-        );
+        const url = `http://localhost:3000/products/seller/${currentUser.id}/sold?includeDeleted=true`;
+        const productsRes = await axios.get(url);
+
+        const sold = productsRes.data.map((p) => ({
+          ...p,
+          status: p.status ? String(p.status).trim() : "",
+          sellerId: p.sellerId != null ? String(p.sellerId) : p.sellerId,
+          buyerId: p.buyerId != null ? String(p.buyerId) : p.buyerId,
+        }));
+
         setSoldProducts(sold);
 
-        // Učitaj recenzije koje je prodavac dao
         const reviewsRes = await axios.get(`http://localhost:3000/reviews/buyer/${currentUser.id}`);
-        setReviewsGiven(reviewsRes.data);
+        setReviewsGiven(reviewsRes.data || []);
 
-        // Učitaj kupce
         const buyersData = {};
         for (const product of sold) {
-          if (product.buyerId && !buyersData[product.buyerId]) {
+          const effectiveBuyerId = product.buyerId || product.currentBidder;
+          if (effectiveBuyerId && !buyersData[effectiveBuyerId]) {
             try {
-              const buyerRes = await axios.get(`http://localhost:3000/user/${product.buyerId}`);
-              buyersData[product.buyerId] = buyerRes.data;
+              const buyerRes = await axios.get(`http://localhost:3000/user/${effectiveBuyerId}`);
+              buyersData[effectiveBuyerId] = buyerRes.data;
             } catch (error) {
-              console.error(`Error loading buyer ${product.buyerId}:`, error);
+              console.error(`Error loading buyer ${effectiveBuyerId}:`, error);
             }
           }
         }
@@ -129,14 +135,18 @@ export default function SoldProductsPage() {
   };
 
   const handleRateBuyer = (product) => {
-    navigate(`/rate-buyer/${product.id}/${product.buyerId}`);
+    const effectiveBuyerId = product.buyerId || product.currentBidder;
+    if (!effectiveBuyerId) {
+      alert('Kupac nije dostupan za ocenjivanje.');
+      return;
+    }
+    navigate(`/rate-buyer/${product.id}/${effectiveBuyerId}`);
   };
   const closeReportCustomerModal = () => setIsReportCustomerModalOpen(false);
 
   useEffect(() => {
     const fetchBuyers = async () => {
       if (!currentUser || currentUser.role !== 'PRODAVAC' || !isReportCustomerModalOpen) return;
-  // fetching buyers for modal
       try {
         const res = await fetch(`http://localhost:3000/api/buyers-for-report/${currentUser.id}`, { headers: { 'Content-Type': 'application/json' } });
         if (res.ok) {
@@ -149,7 +159,6 @@ export default function SoldProductsPage() {
         console.error(e);
         setBuyersForReport([]);
       } finally {
-        // finished fetching
       }
     };
 
@@ -221,7 +230,10 @@ export default function SoldProductsPage() {
         <p>Proizvodi koje ste prodali i možete oceniti kupce</p>
       </div>
 
-      {soldProducts.filter((product) => !hasReviewedBuyer(product.id)).length === 0 ? (
+      <div className="controls-row" style={{ display: 'flex', gap: 12, justifyContent: 'center', alignItems: 'center', marginBottom: 20 }}>
+      </div>
+
+  {soldProducts.filter((product) => !hasReviewedBuyer(product.id)).length === 0 ? (
         <p className="no-products">
           {soldProducts.length === 0 
             ? "Nemate prodatih proizvoda." 
@@ -229,13 +241,15 @@ export default function SoldProductsPage() {
         </p>
       ) : (
         <div className="products-grid">
-          {soldProducts
+            {soldProducts
             .filter((product) => !hasReviewedBuyer(product.id))
             .map((product) => {
-              const buyer = buyers[product.buyerId];
+              const effectiveBuyerId = product.buyerId || product.currentBidder;
+              const buyer = effectiveBuyerId ? buyers[effectiveBuyerId] : null;
+              const isDeleted = !!product.deleted;
 
               return (
-                <div key={product.id} className="product-card">
+                <div key={product.id} className={`product-card ${isDeleted ? 'deleted-card' : ''}`}>
                   <div className="product-image-container">
                     <img
                       src={
@@ -276,7 +290,6 @@ export default function SoldProductsPage() {
               );
             })}
         </div>
-      )}
       )}
 
       {currentUser && currentUser.role === 'PRODAVAC' && (

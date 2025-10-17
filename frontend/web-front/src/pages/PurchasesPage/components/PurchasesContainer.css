@@ -63,8 +63,9 @@
   gap: 10px;
   align-items: center;
   position: absolute;
-  right: 16px;
+  left: 59%;
   bottom: 16px;
+  transform: translateX(-59%);
 }
 
 .cancel-button,
