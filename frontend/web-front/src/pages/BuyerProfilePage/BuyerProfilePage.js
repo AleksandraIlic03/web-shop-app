@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./BuyerProfilePage.css";
 
@@ -12,6 +12,8 @@ export default function BuyerProfilePage() {
   const [sellers, setSellers] = useState({});
   const [products, setProducts] = useState({});
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromTab = location.state?.fromTab;
 
   const loadBuyerData = useCallback(async () => {
     try {
@@ -20,9 +22,10 @@ export default function BuyerProfilePage() {
       setBuyer(buyerRes.data);
 
      
-      const allProductsRes = await axios.get("http://localhost:3000/products");
+   
+      const allProductsRes = await axios.get("http://localhost:3000/products/debug");
       const buyerPurchases = allProductsRes.data.filter(
-        (p) => p.buyerId === buyerId && p.status === "Prodato"
+        (p) => String(p.buyerId) === String(buyerId) && (p.status || '').toString().trim() === "Prodato"
       );
       setPurchasedProducts(buyerPurchases);
 
@@ -108,7 +111,13 @@ export default function BuyerProfilePage() {
     <div className="buyer-profile-page">
       <button 
         className="back-button" 
-        onClick={() => navigate(-1)}
+        onClick={() => {
+          if (fromTab) {
+            navigate('/users', { state: { activeTab: fromTab } });
+          } else {
+            navigate(-1);
+          }
+        }}
       >
         ← Nazad
       </button>

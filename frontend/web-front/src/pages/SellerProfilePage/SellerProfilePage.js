@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import "./SellerProfilePage.css";
 
@@ -11,6 +11,8 @@ export default function SellerProfilePage() {
   const [products, setProducts] = useState({});
   const [sellerProducts, setSellerProducts] = useState([]);
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromTab = location.state?.fromTab;
 
   const loadSellerAndReviews = useCallback(async () => {
     try {
@@ -79,7 +81,14 @@ export default function SellerProfilePage() {
     <div className="seller-profile-page">
       <button 
         className="back-button" 
-        onClick={() => navigate(-1)}
+        onClick={() => {
+         
+          if (fromTab) {
+            navigate('/users', { state: { activeTab: fromTab } });
+          } else {
+            navigate(-1);
+          }
+        }}
       >
         ← Nazad
       </button>
