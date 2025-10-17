@@ -1,10 +1,5 @@
 1;Elektronika
-2;Odeća
-3;Dekoracija
-4;Nameštaj
-5;Knjige
-6;Sport
-7;Igračke
-8;Muzika
-9;Automobili
-10;Nekretnine
+2;Dekoracija
+3;Nameštaj
+4;Torbe
+5;Automobili

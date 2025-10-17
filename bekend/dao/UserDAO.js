@@ -47,7 +47,6 @@ class UserDAO {
         const reviewCount = parseInt(parts[14]) || 0;
         
         if (blocked === true) {
-          console.log(`📖 UserDAO.loadUsers() - Učitan BLOKIRAN korisnik: ${id} (${username}), parts[12]="${parts[12]}"`);
           blockedCount++;
         }
         
@@ -70,7 +69,6 @@ class UserDAO {
         );
       }
     }
-    console.log(`📖 UserDAO.loadUsers() - Učitano ${Object.keys(this.users).length} korisnika (${blockedCount} blokiranih)`);
   }
 
   saveProfileImage(userId, imageData) {
@@ -119,16 +117,13 @@ class UserDAO {
         u.reviewCount || 0
       ].join(";");
       
-      if (u.blocked === true) {
-        console.log(`💾 UserDAO.saveUsers() - Čuvam korisnika ${u.id} (${u.username}) sa blocked=${u.blocked}`);
-      }
+      
       
       return line;
     });
     
     try {
       fs.writeFileSync(this.filePath, lines.join("\n"));
-      console.log(`💾 UserDAO.saveUsers() - Uspešno sačuvano ${lines.length} korisnika u ${this.filePath}`);
     } catch (error) {
     }
   }
